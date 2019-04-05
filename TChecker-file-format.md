@@ -9,13 +9,13 @@
 1. The `edge` declaration
 1. The `sync` declaration
 1. Attributes
-  1. Finite-state machines
-  1. Timed automata
+   a. Finite-state machines
+   a. Timed automata
 1. Expressions
 1. Statements
 1. Semantics
-  1. Finite-state machines
-  1. Timed automata
+   a. Finite-state machines
+   a. Timed automata
 
 A TChecker input file consists in a sequence of declarations as
 described below. Declarations can appear in any order, as soon as
