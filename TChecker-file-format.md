@@ -31,9 +31,9 @@ variables (bounded integers, clocks, etc) are global. Local variables
 can be simulated by adding a prefix to the name of the variable,
 e.g. `P1_x` instead of `x` for clock `x` of process `P1`.
 
-A comment starts with symbol \# and runs till the end of the line.
+A comment starts with symbol `#` and runs till the end of the line.
 
-Symbols `:`, `@` and `\#` have a sepcial meaning in TChecker files,
+Symbols `:`, `@` and `#` have a sepcial meaning in TChecker files,
 and are thus reserved. Keywords: `clock`, `edge`, `event`, `int`,
 `location`, `process` and `sync` are reserved.
 
@@ -44,18 +44,18 @@ Identifiers are any string containing letters, numbers, underscore
 
 ## The `system` declaration
 
-``
+```
 system:id
-``
+```
 
 where `id` is the identifier of the system.
 
 
 ## The `process` declaration
 
-``
+```
 process:id
-``
+```
 
 where `id` is the identifier of the process. No other process shall have
 the same identifier.
@@ -63,9 +63,9 @@ the same identifier.
 
 ## The `event` declaration
 
-``
+```
 event:id
-``
+```
 
 where `id` is the identifier of the event. No other event shall have the
 same identifier.
