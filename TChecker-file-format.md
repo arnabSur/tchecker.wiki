@@ -73,24 +73,24 @@ same identifier.
 
 ## The `clock` declaration
 
-``
+```
 clock:size:id
-``
+```
 
 declares an array of `size` clocks with identifier `id`. No other clock shall
 have the same identifier.
 
 For instance:
 
-``
+```
 clock:1:x
-``
+```
 
 declares a single clock `x`. And:
 
-``
+```
 clock:10:y
-``
+```
 
 declares an array `y` of 10 clocks. Then, `y[0]` is the first clock, and
 `y[9]` is the last one.
@@ -115,9 +115,9 @@ graphs. We thus recommend to avoid using clock arrays when possible.
 
 ## The `int` declaration
 
-``
+```
 int:size:min:max:init:id
-``
+```
 
 declares the array of `size` bounded integer variables with identifier
 `id`. Each variable in the array takes values between `min` and `max`
@@ -126,18 +126,18 @@ shall have the same identifier.
 
 For instance:
 
-``
+```
 int:1:0:127:0:i
-``
+```
 
 declares a single integer variable `i` with values between 0 and 127, and
 initial value 0.
 
 And:
 
-``
+```
 int:5:-128:127:-1:j
-``
+```
 
 declares an array `j` of 5 integer variables with values between -128 and 127,
 and initial value -1. The first variable of the array is `j[0]` and the last
@@ -155,9 +155,9 @@ not executable (see section Semantics for details).
 
 ## The `location` declaration
 
-``
+```
 location:p:id{attributes}
-``
+```
 
 declares location with identifier `id` in process with identifier
 `p`, and given `attributes`. The process identifier `p` shall have
@@ -172,9 +172,9 @@ attribute is associated to the location (or it can be empty:
 
 ## The `edge` declaration
 
-``
+```
 edge:p:source:target:e{attributes}
-``
+```
 
 declares an edge in process `p` from location `source` to location
 `target` and labelled with event `e`.  The process `p` shall have been
@@ -190,9 +190,9 @@ attribute is associated to the location (or it can be empty:
 
 ## The `sync` declaration
 
-``
+```
 sync:sync_constraints
-``
+```
 
 declares a synchronisation constraint. `sync_constraints` is a
 column-separated list of synchronisation constraints of the form `p@e`
@@ -220,10 +220,10 @@ synchronisation constraint with process `p` is asynchronous in process
 For instance, the following declarations (assuming processes and events have
 been declared):
 
-``
+```
 sync:P1@a:P3@a
 sync:P1@a:P2@b:P3@c?:P4@d?
-``
+```
 
 entails that event `a` is synchronous in processes `P1` and `P3`,
 event `b` is synchronous in process `P2`, event `c` is synchronous in
@@ -233,22 +233,25 @@ events are asynchronous.
 Thus assuming the following set of edges (and that locations and
 events have been declared):
 
-``
+```
 edge:P1:l0:l1:a
 edge:P1:l0:l2:a
+
 edge:P2:l0:l1:b
+
 edge:P3:l0:l1:a
+
 edge:P4:l0:l1:d
-``
+```
 
 the set of global edges from the tuple of locations `<l0,l0,l0,l0>`
 (i.e. all the processes are in location `l0`) is:
 
-``
+```
 <l0,l0,l0,l0> - <P1@a,P2@b,P4@d> -> <l1,l1,l0,l1>  // 2nd `sync` declaration
 <l0,l0,l0,l0> - <P1@a,P2@b,P4@d> -> <l2,l1,l0,l1>  // 2nd `sync` declaration
 <l0,l0,l0,l0> - <P3@a>           -> <l0,l0,l1,l0>  // asynchronous
-``
+```
 
 Observe that the first `sync` declaration cannot be instantiated as
 process `P2` has no `a` labelled edge from `l0`.
@@ -270,9 +273,9 @@ asynchronous edge involving only process `P3` with event `a`.
 A `sync` declaration consisting only of weak synchronisation
 constraints like:
 
-``
+```
 sync:P1@e?:P2@f?
-``
+```
 
 is instatiated as soon as at least one of the constraint can be
 instantiated. Hence there is no global edge when `P1` has no enabled
@@ -347,7 +350,7 @@ predicate applied to two terms. Terms consists in integer constants,
 variables and arithmetic operators applied to terms. Expressions are
 defined by the following grammar:
 
-``
+```
 expr ::= atomic_expr
        | atomic_expr && expr
 
@@ -375,7 +378,7 @@ int_term ::= INTEGER
 
 lvalue_int ::= INT_VAR_ID
              | INT_VAR_ID [ term ]
-``
+```
 
 where `INT_VAR_ID` is a bounded integer variable identifier, and
 `INTEGER` is a signed integer constant. Notice that integer terms
@@ -386,7 +389,7 @@ There are restrictions on atomic expressions involving clock
 variables. We only allow comparisons of clocks or difference of clocks
 w.r.t. integer terms:
 
-``
+```
 clock_expr ::= clock_term == int_term
              | clock_term < int_term
 	     | clock_term <= int_term
@@ -398,7 +401,7 @@ clock_term ::= clock_lvalue
 
 clock_lvalue ::= CLOCK_ID
                | CLOCK_ID [ int_term ]
-``
+```
 
 where `CLOCK_ID` is a clock identifier.
 
@@ -407,7 +410,7 @@ where `CLOCK_ID` is a clock identifier.
 
 Statements are sequences of assignements or `nop`:
 
-``
+```
 stmt ::= statement
        | statement ; stmt
 
@@ -416,16 +419,16 @@ statement ::= int_assignment
 	    | nop
 
 int_assignement ::= lvalue_int = int_term
-``
+```
 
 Assignments to clock variables are restricted to assignment of a
 constant to a clock `x = y`, or "diagonal assignements" of the form `x
 = y + d` where d is any integer term:
 
-``
+```
 clock_assignment ::= lvalue_clock = int_term
 		   | lvalue_clock = lvalue_clock + int_term
-``
+```
 
 
 ## Semantics
