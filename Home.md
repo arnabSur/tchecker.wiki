@@ -1,3 +1,3 @@
 # Welcome to the TChecker wiki!
 
-* [TChecker input file format](toto)
+* [TChecker input file format](https://github.com/fredher/tchecker/wiki/TChecker-file-format)
