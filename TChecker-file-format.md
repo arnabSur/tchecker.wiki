@@ -236,11 +236,8 @@ events have been declared):
 ``
 edge:P1:l0:l1:a
 edge:P1:l0:l2:a
-
 edge:P2:l0:l1:b
-
 edge:P3:l0:l1:a
-
 edge:P4:l0:l1:d
 ``
 
