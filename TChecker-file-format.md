@@ -1,6 +1,6 @@
 # TChecker input file format
 
-1. [The `system` declaration](##-The-`system`-declaration)
+1. [The `system` declaration](#the-system-declaration)
 1. The `process` declaration
 1. The `event` declaration
 1. The `clock` declaration
@@ -42,7 +42,7 @@ Identifiers are any string containing letters, numbers, underscore
 (`_`).
 
 
-(##-The-`system`-declaration)
+[## The `system` declaration](#the-system-declaration)
 
 ```
 system:id
