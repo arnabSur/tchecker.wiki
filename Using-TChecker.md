@@ -40,10 +40,9 @@ The `covreach` algorithm can be invoked with the following command:
 tchecker covreach OPTIONS model.txt
 ```
 
-where OPTIONS are described below, and `model.txt` is a timed
-automaton model specified using the [TChecker input file format]().
+where OPTIONS are described below, and `model.txt` is a timed automaton model specified using the [TChecker file format](https://github.com/fredher/tchecker/wiki/TChecker-file-format).
 
-``
+```
 -c cover         where cover is one of the following:
                  inclusion     zone inclusion
                  aLUg          aLU abstraction with global clock bounds
@@ -78,50 +77,24 @@ automaton model specified using the [TChecker input file format]().
 
 Default parameters: -c inclusion -f raw -s dfs --block-size 10000 --table-size 65536, output to standard output
                     -m must be specified
-``
+```
 
-The transition system is a zone graph of the timed automaton model
-given to `tchecker`. It is specified using option `-m`. Many different
-zone graphs are available:
+The transition system is a zone graph of the timed automaton model given to `tchecker`. It is specified using option `-m`. Many different zone graphs are available:
 
-- either the zone graph `zg` or the asynchronous zone graph `async_zg`
-  (also called local-time zone graph)
+- either the zone graph `zg` or the asynchronous zone graph `async_zg` (also called local-time zone graph)
 
-- two semantics can be chosen for zones: `elapsed` where time-elapse
-  is the last operation in successor computation, or `non-elapsed`
-  where time-elapse is the first operation in successor computation
+- two semantics can be chosen for zones: `elapsed` where time-elapse is the last operation in successor computation, or `non-elapsed` where time-elapse is the first operation in successor computation
 
-- to ensure finiteness of the zone graph, an extrapolation can be
-  applied to the zone graph: ExtraM, ExtraM+, ExtraLU and ExtraLU+,
-  using either local clock bounds `l` or global clock bounds `g`. The
-  `covreach` algorithm can be invoked with no extrapolation `NOextra`,
-  but termination is not guaranteed as the zone graph may be infinite.
+- to ensure finiteness of the zone graph, an extrapolation can be applied to the zone graph: ExtraM, ExtraM+, ExtraLU and ExtraLU+, using either local clock bounds `l` or global clock bounds `g`. The `covreach` algorithm can be invoked with no extrapolation `NOextra`, but termination is not guaranteed as the zone graph may be infinite.
 
-The trace inclusion relation <= can be chosen with option `-c`:
-`inclusion` is standard zone inclusion, while `aM` and `aLU` check
-zone inclusion w.r.t. abstractions aM and aLU, and either local clock
-bounds `l` or global clock bounds `g`.
+The trace inclusion relation <= can be chosen with option `-c`: `inclusion` is standard zone inclusion, while `aM` and `aLU` check zone inclusion w.r.t. abstractions aM and aLU, and either local clock bounds `l` or global clock bounds `g`.
 
-The reachability objective is specified with option `-l`: the
-algorithm searches for a configuration (L,V,X) such that each label is
-a label of a location in L.
+The reachability objective is specified with option `-l labels`: the algorithm searches for a configuration (L,V,X) such that the labels in L cover the specified labels.
 
-The order in which the zone graph is explored has a significant impact
-on thge performance of the algorithm. It can be specified with option
-`-s`.
+The order in which the zone graph is explored has a significant impact on the performance of the algorithm. It can be specified with option `-s`.
 
-The `covreach` algorithm builds a subsumption graph that consists of
-all the maximal nodes w.r.t. the trace inclusion relation <=, and
-edges among them. The graph can be output using options `-f` to choose
-the format and option `-o` to choose the output file.
+The `covreach` algorithm builds a subsumption graph that consists of all the maximal nodes w.r.t. the trace inclusion relation <=, and edges among them. The graph can be output using options `-f` to choose the format and option `-o` to choose the output file.
 
-Option `-S` gives access to statistics on the run of the `covreach`
-algorithm.
+Option `-S` gives access to statistics on the run of the `covreach` algorithm.
 
-Finally, the performance of the algorithm can be improved with options
-`--block-size` and `--table-size` which define the size of blocks in
-pool allocations, and the size of hash tables. Increasing these values
-consumes more memory but yields better performances on large timed
-automaton as the number of allocations, and the number of collision
-increase significantly with the size of the automaton and its zone
-graph.
+Finally, the performance of the algorithm can be improved with options `--block-size` and `--table-size` which define the size of blocks in pool allocations, and the size of hash tables. Increasing these values consumes more memory but yields better performances on large timed automaton as the number of allocations, and the number of hash table collisions, increase significantly with the size of the automaton and its zone graph.
