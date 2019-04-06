@@ -1,5 +1,3 @@
-# TChecker input file format
-
 The TChecker file format is used to describe timed automata. A file
 consists in a sequence of declarations of processes, clocks,
 locations, edges, etc, as described below. Declarations can appear in any order, as soon as
@@ -42,7 +40,7 @@ Identifiers are any string containing letters, numbers, underscore
    1. [Finite-state machines](#semantics#finite-state-machines)
    1. [Timed automata](#semantics#timed-automata)
 
-## The `system` declaration
+# The `system` declaration
 
 ```
 system:id
@@ -51,7 +49,7 @@ system:id
 where `id` is the identifier of the system.
 
 
-## The `process` declaration
+# The `process` declaration
 
 ```
 process:id
@@ -61,7 +59,7 @@ where `id` is the identifier of the process. No other process shall have
 the same identifier.
 
 
-## The `event` declaration
+# The `event` declaration
 
 ```
 event:id
@@ -71,7 +69,7 @@ where `id` is the identifier of the event. No other event shall have the
 same identifier.
 
 
-## The `clock` declaration
+# The `clock` declaration
 
 ```
 clock:size:id
@@ -113,7 +111,7 @@ when using clock arrays. This may result in exponentially bigger zone
 graphs. We thus recommend to avoid using clock arrays when possible.
 
 
-## The `int` declaration
+# The `int` declaration
 
 ```
 int:size:min:max:init:id
@@ -150,10 +148,10 @@ NB: the semantics of bounded integers in TChecker does not allow to assign
 an out-of-bound value to a variable. Consider variable `i` as declared
 above. Assigning -1 to `i` is illegal. Similarly, if `i` has value 127, then
 adding 1 to `i` is illegal. Illegal statements are simply deemed invalid and
-not executable (see section Semantics for details).
+not executable (see section [Semantics](#semantics) for details).
 
 
-## The `location` declaration
+# The `location` declaration
 
 ```
 location:p:id{attributes}
@@ -165,12 +163,12 @@ been declared previously. No other location within process `p` shall
 have the same identifier. It is perfectly valid that two locations in
 different processes have the same identifier.
 
-The `{attributes}` part of the declaration can be omitted if no
+The `{attributes}` part of the declaration can be ommitted if no
 attribute is associated to the location (or it can be empty:
-`{}`). See section Attributes` for details.
+`{}`). See section [Attributes](#attributes) for details.
 
 
-## The `edge` declaration
+# The `edge` declaration
 
 ```
 edge:p:source:target:e{attributes}
@@ -185,10 +183,10 @@ declared.
 
 The `{attributes}` part of the declaration can be omitted if no
 attribute is associated to the location (or it can be empty:
-`{}`). See section Attributes` for details.
+`{}`). See section (Attributes)[#attributes] for details.
 
 
-## The `sync` declaration
+# The `sync` declaration
 
 ```
 sync:sync_constraints
@@ -277,12 +275,11 @@ constraints like:
 sync:P1@e?:P2@f?
 ```
 
-is instatiated as soon as at least one of the constraint can be
-instantiated. Hence there is no global edge when `P1` has no enabled
-`e` labelled edge, and `P2` has no enabled `f` edge.
+is instantiated as soon as at least one of the constraint can be
+instantiated. Hence there is no global edge when `P1` has no `e` labelled edge, and `P2` has no `f` edge.
 
 
-## Attributes
+# Attributes
 
 Attributes allow to define properties of declarations. Currently, only
 `edge` and `location` declarations support attributes.
@@ -301,7 +298,7 @@ analyse the model (without taking the unknown attribute into account).
 Current models support the attributes described below.
 
 
-### Finite-state machines
+## Finite-state machines
 
 Supported location attributes:
 
@@ -315,36 +312,36 @@ Supported location attributes:
   characters or spaces).
 
 - `invariant: expression` declares the invariant of the the
-  location. See section Expressions for details on expressions
+  location. See section [Expressions](#expressions) for details on expressions
 
 Supported edge attributes:
 
 - `provided: expression` declares the guard of the edge. See section
-  Expressions for details on expressions.
+  [Expressions](#expressions) for details on expressions.
 
 - `do: statement` declares the statement of the edge. See section
-  Statements for details on statements.
+  [Statements](#statements) for details on statements.
 
 NB: finite-state models shall have no `clock` declaration. As a
 result, expression and statements shall not involve clocks.
 
 
-### Timed automata
+## Timed automata
 
 Extends attributes supported by finite-state machines with the
 following ones, for locations:
 
 - `committed:` (no value) declares the location committed (see
-  Semantics for details).
+  [Semantics](#semantics) for details).
 
-- `urgent:` (no value) declares the location urgent (see Semantics for
+- `urgent:` (no value) declares the location urgent (see [Semantics](#semantics) for
   details).
 
 
 
-## Expressions
+# Expressions
 
-Expressions are conjonctions of atomic expression or negation of
+Expressions are conjunctions of atomic expression or negation of
 atomic expressions. An atomic expression is either a term or a binary
 predicate applied to two terms. Terms consists in integer constants,
 variables and arithmetic operators applied to terms. Expressions are
@@ -383,7 +380,7 @@ lvalue_int ::= INT_VAR_ID
 where `INT_VAR_ID` is a bounded integer variable identifier, and
 `INTEGER` is a signed integer constant. Notice that integer terms
 `int_term` are atomic expressions with the usual convention that the
-expression if false iff the term has value 0.
+expression is false iff the term has value 0.
 
 There are restrictions on atomic expressions involving clock
 variables. We only allow comparisons of clocks or difference of clocks
@@ -406,7 +403,7 @@ clock_lvalue ::= CLOCK_ID
 where `CLOCK_ID` is a clock identifier.
 
 
-## Statements
+# Statements
 
 Statements are sequences of assignements or `nop`:
 
@@ -422,7 +419,7 @@ int_assignement ::= lvalue_int = int_term
 ```
 
 Assignments to clock variables are restricted to assignment of a
-constant to a clock `x = y`, or "diagonal assignements" of the form `x
+constant to a clock `x = y`, or "diagonal assignments" of the form `x
 = y + d` where d is any integer term:
 
 ```
@@ -431,9 +428,9 @@ clock_assignment ::= lvalue_clock = int_term
 ```
 
 
-## Semantics
+# Semantics
 
-### Finite-state machines
+## Finite-state machines
 
 A *configuration* of the finite-state machine consists in a tuple of
 locations L (one location per process) and a valuation V of the
@@ -475,7 +472,7 @@ X.
 
 There are two kinds of *transitions*. Discrete transitions (L,V,X) --
 E -> (L',V',X') are defined as for finite-state machines, and
-furthemore:
+furthermore:
 
 - clocks are taken into account for the evaluation of `provided`,
   `invariant` and `do` attributes of locations and edges in L and E
