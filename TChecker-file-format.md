@@ -61,7 +61,7 @@ the same identifier.
 
 A `process` declaration declares a process name. It does not declare a new scope. Hence all declarations following the process declaration are in the global scope.
 
-There is no way to declare a type of process, and instantiate it in TChecker. In order to specify several instances of the same process type, the process declaration and all the related declarations (locations, edges, etc) shall be duplicated. This can be solved by writing a script (bash, python, etc) that generates TChecker model and handles process instantiation smoothly.
+There is no way to declare a type of process, and instantiate it in TChecker. In order to specify several instances of the same process type, the process declaration and all the related declarations (locations, edges, etc) shall be duplicated. This can be solved by writing a script that generates the TChecker model and that handles process instantiation smoothly.
 
 
 # The `event` declaration
