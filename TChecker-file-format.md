@@ -42,7 +42,7 @@ Identifiers are any string containing letters, numbers, underscore
 (`_`).
 
 
-[## The `system` declaration](#the-system-declaration)
+(##The-system-declaration)
 
 ```
 system:id
