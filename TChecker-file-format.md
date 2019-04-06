@@ -32,13 +32,13 @@ Identifiers are any string containing letters, numbers, underscore
 1. [The `edge` declaration](#the-edge-declaration)
 1. [The `sync` declaration](#the-sync-declaration)
 1. [Attributes](#attributes)
-   1. [Finite-state machines](#attributes#finite-state-machines)
-   1. [Timed automata](#attributes#timed-automata)
+   1. [Finite-state machines](#finite-state-machines)
+   1. [Timed automata](#timed-automata)
 1. [Expressions](#expressions)
 1. [Statements](#statements)
 1. [Semantics](#semantics)
-   1. [Finite-state machines](#semantics#finite-state-machines)
-   1. [Timed automata](#semantics#timed-automata)
+   1. [Finite-state machines](#finite-state-machines-1)
+   1. [Timed automata](#timed-automata-1)
 
 # The `system` declaration
 
