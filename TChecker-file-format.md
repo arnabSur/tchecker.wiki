@@ -103,7 +103,7 @@ when the model is analysed.
 
 Clocks have an implicit domain of values ranging from 0 to +infinity,
 and implicit initial value 0. Clocks only admit a restricted set of
-operations (see [Expressions] (#expressions) and [Statements](#statements) for
+operations (see [Expressions](#expressions) and [Statements](#statements) for
 details). Some errors can be detected at compilation time, but some
 others can only be detected when the model is analysed. In particular,
 assigning a value to clock out of its domain raise a fatal error when
