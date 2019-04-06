@@ -1,24 +1,8 @@
 # TChecker input file format
 
-1. [The `system` declaration](#the-system-declaration)
-1. [The `process` declaration](https://github.com/fredher/tchecker/wiki/TChecker-file-format#the-process-declaration)
-1. The `event` declaration
-1. The `clock` declaration
-1. The `int` declaration
-1. The `location` declaration
-1. The `edge` declaration
-1. The `sync` declaration
-1. Attributes
-   1. Finite-state machines
-   1. Timed automata
-1. Expressions
-1. Statements
-1. Semantics
-   1. Finite-state machines
-   1. Timed automata
-
-A TChecker input file consists in a sequence of declarations as
-described below. Declarations can appear in any order, as soon as
+The TChecker file format is used to describe timed automata. A file
+consists in a sequence of declarations of processes, clocks,
+locations, edges, etc, as described below. Declarations can appear in any order, as soon as
 these two rules are respected:
 
 - the `system` declaration must be the first declaration in the file
@@ -35,12 +19,28 @@ A comment starts with symbol `#` and runs till the end of the line.
 
 Symbols `:`, `@` and `#` have a sepcial meaning in TChecker files,
 and are thus reserved. Keywords: `clock`, `edge`, `event`, `int`,
-`location`, `process` and `sync` are reserved.
+`location`, `process`, `sync` and `system` are reserved.
 
 Identifiers are any string containing letters, numbers, underscore
 (`_`) and dot (`.`) and starting with either a letter or underscore
 (`_`).
 
+1. [The `system` declaration](#the-system-declaration)
+1. [The `process` declaration](#the-process-declaration)
+1. [The `event` declaration](#the-event-declaration)
+1. [The `clock` declaration](#the-clock-declaration)
+1. [The `int` declaration](#the-int-declaration)
+1. [The `location` declaration](#the-location-declaration)
+1. [The `edge` declaration](#the-edge-declaration)
+1. [The `sync` declaration](#the-sync-declaration)
+1. [Attributes](#attributes)
+   1. [Finite-state machines](#attributes#finite-state-machines)
+   1. [Timed automata](#attributes#timed-automata)
+1. [Expressions](#expressions)
+1. [Statements](#statements)
+1. [Semantics](#semantics)
+   1. [Finite-state machines](#semantics#finite-state-machines)
+   1. [Timed automata](#semantics#timed-automata)
 
 ## The `system` declaration
 
