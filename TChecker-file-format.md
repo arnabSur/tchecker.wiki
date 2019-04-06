@@ -48,6 +48,7 @@ system:id
 
 where `id` is the identifier of the system.
 
+The shall be only one `system` declaration in a TChecker file. And it shall appear as the first declaration in the file.
 
 # The `process` declaration
 
