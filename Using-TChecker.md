@@ -1,59 +1,47 @@
-# Using TChecker
+TChecker is a verification tool for timed automata and a plateform for testing new algorithms. It implements several verification algorithms that can be launched from the command line. This document describes how to invoke the algorithms using the command line tool.
 
-TChecker is a verification tool for timed automata. TChecker
-implements several verification algorithms that can be launched from
-the command line.
+Simply launching the command line tool:
 
-``
+```
 tchecker
-``
+```
 
 lists all available algorithms, for instance:
 
-``
-ERROR, Missing command
+```
 Usage: ./src/tchecker command [options] [file]
     with command:
         covreach      run covering reachability algorithm
         explore       run explore algorithm
     options are command-specific (use -h to get help on the command)
     reads from standard input if no file name is provided
-``
+```
 
 Each algorithm has its own set of command line options that can be
 obtained by invoking TChecker with the corresponding algorithm, and
-option `-h`:
+option `-h`, for instance:
 
-``
+```
 tchecker covreach -h
-``
+```
 
 lists all available options for algorithm `covreach` (see below).
 
 
+# Invoking algorithm `covreach`
 
-## Invoking algorithm `covreach`
+Algorithm `covreach` is the classical reachability algorithm with state covering. Given a transition system S and a trace inclusion relation <= on the states of S, `covreach` explores S from its initial states. Each time a new state s is reached, the algorithm checks if it has already visited a state s' with s <= s'. If so, s is discarded and the exploration continue with a new node. If no such node s' exists, then the successors of s are expanded and all the nodes s'' <= s are removed.
 
-Algorithm `covreach` is the classical reachability algorithm with
-state covering. Given a transition system S and a trace inclusion
-relation <= on the states of S, `covreach` explores S from its initial
-configurations. Each time a new state s is reached, the algorithm
-checks if it has already visited a state s' with s <= s'. If so, s is
-discarded and the exploration continue with a new node. If no such
-node s' exists, then the successors of s are expanded and all the
-nodes s'' <= s are removed.
-
-This algorithm terminates if S is finite. It is correct if <= is a
-trace inclusion relation on the states of S.
+This algorithm terminates if S is finite. It is correct if <= is a trace inclusion relation on the states of S.
 
 The `covreach` algorithm can be invoked with the following command:
 
-``
+```
 tchecker covreach OPTIONS model.txt
-``
+```
 
 where OPTIONS are described below, and `model.txt` is a timed
-automaton model specified using the TChecker input file format.
+automaton model specified using the [TChecker input file format]().
 
 ``
 -c cover         where cover is one of the following:
