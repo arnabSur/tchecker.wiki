@@ -34,9 +34,9 @@ We use `cmake` to build the project. We recommend to build TChecker out of the s
 The following command runs `cmake` to create a `build` directory containing all files required to compile TChecker from the source in directory `tchecker`.
 
 ```
-cmake -Bbuild -Stchecker -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/path/to/install
+cmake -Bbuild -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/path/to/install tchecker/
 ```
-This command should be launched from the current directory. It creates a new directory `build`, hence, current directory contains `tchecker/` and `build/`. Several options shall be specified to `cmake`, in particular:
+This command should be launched from the current directory. Several options shall be specified to `cmake`, in particular:
 
 - `CMAKE_INSTALL_PREFIX` specifies the path where TChecker shall be installed. Default directory is `/usr/local`. You may need administrator privileges to write into `/usr/local`. Hence, it may be relevant to install TChecker in your account. For instance, to install in directory `local` in your account: `-DCMAKE_INSTALL_PREFIX=$HOME/local`.
 
