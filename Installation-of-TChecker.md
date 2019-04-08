@@ -44,9 +44,9 @@ This command should be launched from the current directory. It creates a new dir
 
 - if `cmake` fails to find some of the dependencies, you may need to specify the directories to the software using option `CMAKE_PREFIX_PATH` and `CMAKE_MODULE_PATH`.
 
-  - **Mac OS X users:** the default version of bison that is shipped with Apple development tools is quite old, and it does not support some of the features required by TChecker. You will need to install a newer version using MacPorts or Brew (or another packaging system). Then, you will need to specify the path to the new `bison` binary adding `-DCMAKE_PREFIX_PATH=/usr/local/opt/bison/bin` to the command above (the exact path needs to be adapted to your system).
+  - **Mac OS X users:** the default version of bison that is shipped with Apple development tools is quite old, and it does not support some of the features required by TChecker. You will need to install a newer version using MacPorts or Brew (or another packaging system). Then, you will need to specify the path to the new `bison` binary adding `-DCMAKE_PREFIX_PATH=/usr/local/opt/bison/bin` to the command above (the exact path depends your system).
   
-  - **Linux users:** you will need to install the package `libboost-all-dev`, but `cmake` will not be able to find it. You will need to specify the path to `cmake` adding `-DCMAKE_MODULE_PATH=/usr/share/cmake-3.10/Modules` to the command above (the exact path needs to be adapted to your installation). NB: this has been tested on Ubuntu and Debian.
+  - **Linux users:** you will need to install the package `libboost-all-dev`, but `cmake` will not be able to find it. You will need to specify the path to `cmake` adding `-DCMAKE_MODULE_PATH=/usr/share/cmake-3.10/Modules` to the command above (the exact path depends on your system).
 
 - you may build a project for you favorite IDE adding option `-G my_ide` to the command above (`my_ide` should be replaced by your favorite IDE, see the output of `cmake -h` for available generators).
 
@@ -55,10 +55,10 @@ This command should be launched from the current directory. It creates a new dir
 The command below builds TChecker in the `build` directory and installs it in the chosen directory (i.e. the directory specified with option `CMAKE_INSTALL_PREFIX`).
 
 ```
-cmake --build build/ --target install -j 5
+cmake --build build/ --target install
 ```
 
-Option `-j` launches 5 parallel jobs. This value shall be adapted to your architecture (usually chosen to be 1 + number of cores in your CPU).
+Option `-j N` can be added to the command above to use parallel build with `N` parallel jobs.
 
 The installation procedure creates four directories: `bin`, `lib`, `include` and `share/doc/tchecker/html` in the installation directory. The TChecker tool can be found in directory `bin` (see [Using TChecker](https://github.com/fredher/tchecker/wiki/Using-TChecker)). The development tools are provided in the other directories: the
 headers in `include`, the library in `lib`, and the Doxygen documentation in `share/doc/tchecker/html`.
