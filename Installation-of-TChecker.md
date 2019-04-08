@@ -54,13 +54,13 @@ This command should be launched from the current directory. Several options shal
 
 ## Building and installing TChecker
 
-The command below builds TChecker in the `build` directory and installs it in the chosen directory (i.e. the directory specified with option `CMAKE_INSTALL_PREFIX`).
+The commands below build TChecker and its documentation in the `build` directory, and then install TChecker in the chosen directory (i.e. the directory specified with option `CMAKE_INSTALL_PREFIX`).
 
 ```
-cmake --build build/ --target install
+make -j5
+make doc
+make install
 ```
-
-Option `-j N` can be added to the command above to use parallel build with `N` parallel jobs.
 
 The installation procedure creates four directories: `bin`, `lib`, `include` and `share/doc/tchecker/html` in the installation directory. The TChecker tool can be found in directory `bin` (see [Using TChecker](https://github.com/fredher/tchecker/wiki/Using-TChecker)). The development tools are provided in the other directories: the
 headers in `include`, the library in `lib`, and the Doxygen documentation in `share/doc/tchecker/html`.
