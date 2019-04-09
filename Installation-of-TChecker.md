@@ -1,5 +1,4 @@
-Please, notice that TChecker has only been tested on Linux and Mac OS X. The
-installation instructions below may not work for other operating systems.
+Please, notice that TChecker has only been tested on Linux and Mac OS X. The installation instructions below may not work for other operating systems. Please contact us in case of problem.
 
 # Requirements
 
