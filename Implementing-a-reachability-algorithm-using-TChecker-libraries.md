@@ -889,11 +889,11 @@ bool reachable(TS & ts, ALLOCATOR & allocator, GRAPH & g, PREDICATE P)
     for (auto it = outgoing_range.begin(); ! it.at_end(); ++it) {
       std::tie(next_node, transition) = *it;
       found_node = g.find(next_node);
+      if (found_node == next_node) {
+        g.add_node(next_node);
+        stack.push(next_node);
+      }
       g.add_edge(node, found_node);
-      if (found_node != next_node)
-        continue;
-      g.add_node(next_node);
-      stack.push(next_node);
     }
   }
 
