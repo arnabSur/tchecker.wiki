@@ -63,6 +63,8 @@ In the command above, `/path/to/bison` shall be replaced by the actual path to t
 
 - `CMAKE_BUILD_TYPE` specifies to build a `Debug` or a `Release` version of TChecker. The difference is that the `Debug` version runs many checks. It is safer but *a lot* slower. We recommend to build a `Release` version.
 
+- set `LIBTCHECKER_ENABLE_SHARED` to `ON` in order to build TChecker library as both a static library and a shared library. By default, only the static library is built.
+
 - if `cmake` fails to find some of the dependencies, you may need to specify the directories to the software using option `CMAKE_PREFIX_PATH` and `CMAKE_MODULE_PATH`.
 
 - you may build a project for you favorite IDE adding option `-G my_ide` to the command above (`my_ide` should be replaced by your favorite IDE, see the output of `cmake -h` for available generators).
