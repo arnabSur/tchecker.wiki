@@ -47,6 +47,8 @@ cmake ../tchecker -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/path/to/ins
 
 In the command above, `/path/to/install` shall be replaced by the desired installation path. Please, refer to [Configuration options](https://github.com/fredher/tchecker/wiki/Installation-of-TChecker/_edit#configuration-options) for details.
 
+In case you elect to build TChecker shared library (see "Configuration options" below), you shall make the installation directory visible to `ld`. If you install TChecker in a standard location (e.g. `/usr/local`), you shall run command `ldconfig`. Otherwise, you shall add the directory containing `libtchecker.so` to system variable `LD_LIBRARY_PATH`.
+
 ### Mac OS X users
 
 The version of `bison` that is shipped with Apple development tools is quite old, and it does not support some of the features required by TChecker. Mac OS X users will need to install a newer version using MacPorts or Brew (or another packaging system). Then, run the following command to configure the build:
