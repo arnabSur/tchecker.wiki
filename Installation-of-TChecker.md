@@ -47,7 +47,7 @@ cmake ../tchecker -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/path/to/ins
 
 In the command above, `/path/to/install` shall be replaced by the desired installation path. Please, refer to [Configuration options](https://github.com/fredher/tchecker/wiki/Installation-of-TChecker/_edit#configuration-options) for details.
 
-In case you elect to build TChecker shared library (see "Configuration options" below), you shall make the installation directory visible to `ld`. If you install TChecker in a standard location (e.g. `/usr/local`), you shall run command `ldconfig`. Otherwise, you shall add the directory containing `libtchecker.so` to system variable `LD_LIBRARY_PATH`.
+In case you elect to build TChecker shared library (see [Configuration options](https://github.com/fredher/tchecker/wiki/Installation-of-TChecker/_edit#configuration-options) below), you shall make the installation directory visible to `ld`. If you install TChecker in a standard location (e.g. `/usr/local`), you shall run command `ldconfig`. Otherwise, you shall add the directory containing `libtchecker.so` to system variable `LD_LIBRARY_PATH`.
 
 ### Mac OS X users
 
