@@ -1,7 +1,7 @@
 The TChecker file format is used to describe timed automata. A file
 consists in a sequence of declarations of processes, clocks,
-locations, edges, etc, as described below. Declarations can appear in any order, as soon as
-these two rules are respected:
+locations, edges, etc, as described below. Declarations can appear in
+any order, as soon as these two rules are respected:
 
 - the `system` declaration must be the first declaration in the file
 
@@ -48,7 +48,8 @@ system:id
 
 where `id` is the identifier of the system.
 
-There shall be only one `system` declaration in a TChecker file. And it shall appear as the first declaration in the file.
+There shall be only one `system` declaration in a TChecker file. And
+it shall appear as the first declaration in the file.
 
 # The `process` declaration
 
@@ -59,9 +60,16 @@ process:id
 where `id` is the identifier of the process. No other process shall have
 the same identifier.
 
-A `process` declaration declares a process name. It does not declare a new scope. Hence all declarations following the process declaration are in the global scope.
+A `process` declaration declares a process name. It does not declare a
+new scope. Hence all declarations following the process declaration
+are in the global scope.
 
-There is no way to declare a type of process, and instantiate it in TChecker. In order to specify several instances of the same process type, the process declaration and all the related declarations (locations, edges, etc) shall be duplicated. This can be solved by writing a script that generates the TChecker model and that handles process instantiation smoothly.
+There is no way to declare a type of process, and instantiate it in
+TChecker. In order to specify several instances of the same process
+type, the process declaration and all the related declarations
+(locations, edges, etc) shall be duplicated. This can be solved by
+writing a script that generates the TChecker model and that handles
+process instantiation smoothly.
 
 
 # The `event` declaration
@@ -80,8 +88,8 @@ same identifier.
 clock:size:id
 ```
 
-declares an array of `size` clocks with identifier `id`. No other clock shall
-have the same identifier.
+declares an array of `size` clocks with identifier `id`. No other
+clock shall have the same identifier.
 
 For instance:
 
@@ -103,11 +111,11 @@ when the model is analysed.
 
 Clocks have an implicit domain of values ranging from 0 to +infinity,
 and implicit initial value 0. Clocks only admit a restricted set of
-operations (see [Expressions](#expressions) and [Statements](#statements) for
-details). Some errors can be detected at compilation time, but some
-others can only be detected when the model is analysed. In particular,
-assigning a value to clock out of its domain raise a fatal error when
-the model is analysed.
+operations (see [Expressions](#expressions) and
+[Statements](#statements) for details). Some errors can be detected at
+compilation time, but some others can only be detected when the model
+is analysed. In particular, assigning a value to clock out of its
+domain raise a fatal error when the model is analysed.
 
 NB: while arrays of clocks may be convenient for modeling purposes, they
 make some analysis harder. In particular, the clock bounds that are used
@@ -142,18 +150,19 @@ And:
 int:5:-128:127:-1:j
 ```
 
-declares an array `j` of 5 integer variables with values between -128 and 127,
-and initial value -1. The first variable of the array is `j[0]` and the last
-one is `j[4]`.
+declares an array `j` of 5 integer variables with values between -128
+and 127, and initial value -1. The first variable of the array is
+`j[0]` and the last one is `j[4]`.
 
 Out-of-bounds access like `j[10]` are detected and raise a fatal error
 when the model is analysed.
 
-NB: the semantics of bounded integers in TChecker does not allow to assign
-an out-of-bound value to a variable. Consider variable `i` as declared
-above. Assigning -1 to `i` is illegal. Similarly, if `i` has value 127, then
-adding 1 to `i` is illegal. Illegal statements are simply deemed invalid and
-not executable (see section [Semantics](#semantics) for details).
+NB: the semantics of bounded integers in TChecker does not allow to
+assign an out-of-bound value to a variable. Consider variable `i` as
+declared above. Assigning -1 to `i` is illegal. Similarly, if `i` has
+value 127, then adding 1 to `i` is illegal. Illegal statements are
+simply deemed invalid and not executable (see section
+[Semantics](#semantics) for details).
 
 
 # The `location` declaration
@@ -220,8 +229,8 @@ declarations). An event `e` that does not appear in any
 synchronisation constraint with process `p` is asynchronous in process
 `p`.
 
-For instance, the following declarations (assuming processes and events have
-been declared):
+For instance, the following declarations (assuming processes and
+events have been declared):
 
 ```
 sync:P1@a:P2@a
@@ -281,7 +290,8 @@ sync:P1@e?:P2@f?
 ```
 
 is instantiated as soon as at least one of the constraint can be
-instantiated. Hence there is no global edge when `P1` has no `e` labelled edge, and `P2` has no `f` edge.
+instantiated. Hence there is no global edge when `P1` has no `e`
+labelled edge, and `P2` has no `f` edge.
 
 
 # Attributes
@@ -317,7 +327,8 @@ Supported location attributes:
   characters or spaces).
 
 - `invariant: expression` declares the invariant of the the
-  location. See section [Expressions](#expressions) for details on expressions
+  location. See section [Expressions](#expressions) for details on
+  expressions
 
 Supported edge attributes:
 
@@ -339,8 +350,8 @@ following ones, for locations:
 - `committed:` (no value) declares the location committed (see
   [Semantics](#semantics) for details).
 
-- `urgent:` (no value) declares the location urgent (see [Semantics](#semantics) for
-  details).
+- `urgent:` (no value) declares the location urgent (see
+  [Semantics](#semantics) for details).
 
 
 
@@ -398,10 +409,10 @@ clock_expr ::= clock_term == int_term
 	     | clock_term >= int_term
 	     | clock_term > int_term
 
-clock_term ::= clock_lvalue
-             | clock_lvalue - clock_lvalue
+clock_term ::= lvalue_clock
+             | lvalue_clock - lvalue_clock
 
-clock_lvalue ::= CLOCK_ID
+lvalue_clock ::= CLOCK_ID
                | CLOCK_ID [ int_term ]
 ```
 
@@ -424,14 +435,19 @@ int_assignement ::= lvalue_int = int_term
 ```
 
 Assignments to clock variables are restricted to assignment of a
-constant to a clock `x = y`, or "diagonal assignments" of the form `x
-= y + d` where d is any integer term:
+constant to a clock `x = d` or assignment of a clock to a clock `x =
+y`, or "diagonal assignments" of the form `x = y + d` where d is any
+integer term:
 
 ```
 clock_assignment ::= lvalue_clock = int_term
-		   | lvalue_clock = lvalue_clock + int_term
+		   | lvalue_clock = int_term + lvalue_clock
 ```
 
+**Please, notice that statements are evaluated sequentially (not
+concurrently)**. As a result, assuming that `i` has value `2` and `j`
+has value `3`, executing `i=j; j=i` results in `i` having value `3`
+and `j` having value `3` as well.
 
 # Semantics
 
