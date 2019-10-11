@@ -435,9 +435,8 @@ int_assignement ::= lvalue_int = int_term
 ```
 
 Assignments to clock variables are restricted to assignment of a
-constant to a clock `x = d` or assignment of a clock to a clock `x =
-y`, or "diagonal assignments" of the form `x = y + d` where d is any
-integer term:
+constant to a clock `x = d` or "diagonal assignments" of the form `x =
+y + d` (or `x=y`) where d is any integer term:
 
 ```
 clock_assignment ::= lvalue_clock = int_term
