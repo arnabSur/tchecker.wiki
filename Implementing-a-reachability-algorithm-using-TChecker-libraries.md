@@ -1,6 +1,7 @@
 # Coding a reachability algorithm using TChecker libraries
 
-This tutorial shows how to use TChecker libraries to program a standard reachability algorithm for transition system. Assume that `s0` is the initial state of the transition system, and for each state `s`, `succ(s)` is the set of successors of state `s`. Finally, we assume a predicate `P` on states. The following algorithm decides if a finite transition system defined by `s0` and `succ` can reach a state `s` such that `P(s)` is true.
+This tutorial shows how to use TChecker libraries to program a standard reachability algorithm for transition systems. Assume that `s0` is the initial state of the transition system, and for each state `s`, `succ(s)` is the set of successors of state `s`. Finally, we assume a predicate `P` on states. The following algorithm decides if a finite transition system defined by `s0` and `succ` can reach a state `s` such that `P(s)` is true.
+
 ```
 push s0 on the stack
 add s0 to the set of visited states
@@ -19,16 +20,21 @@ end
 return "P is not satisfied"
 ```
 
-The goal of this tutorial is to implement the algorithm above in TChecker. The transition system that we consider in a finitely abstracted zone graph of a timed automaton `A`. The states of this transition system are of the form `(q,v,Z)` for a state `q` of `A`, a valuation `v` of bounded integer variables and a zone `Z`. The predicate `P` checks is a node is accepting in `A`. In a first step we implement a simplified version of the algorithm without visited states. This algorithm terminates on acyclic timed automata. In a second setp, we introduce memory management paradigms and implement the full algorithm. Then, we extend our implementation to output a certificate of (un-)reachability of a state satisfying predicate `P`.
+The goal of this tutorial is to implement the algorithm above in TChecker. The transition system that we consider in a finitely abstracted zone graph of a timed automaton `A`. The states of this transition system are of the form `(q,v,Z)` for a state `q` of `A`, a valuation `v` of bounded integer variables and a zone `Z` of clock valuations. The predicate `P` checks is a node is accepting in `A`. In a first step we implement a simplified version of the algorithm without visited states. This algorithm terminates on acyclic timed automata. In a second setp, we introduce memory management paradigms and implement the full algorithm. Then, we extend our implementation to output a certificate of (un-)satisfaction of `P` by `A`.
+
+## Before we start
+
+You first need to install TChecker. To that purpose, clone the [repository](https://github.com/ticktac-project/tchecker) and follow the [installation instructions](https://github.com/ticktac-project/tchecker/wiki/Installation-of-TChecker). *Unfortunately current [binary releases](https://github.com/ticktac-project/tchecker/releases) are not compatible with this tutorial*. 
+
+The [archive](http://www.labri.fr/~herbrete/tchecker/reachability-tutorial.tar.gz) contains the source files of the tutorial (in directory `src`). The file `src/reach.cc` is identical to `src/reach-0.src` and is the starting point of the tutorial. You can choose to update `src/reach.cc` to follow the steps of the tutorial, or simply look at the successive versions of the code in `src/reach-0.cc`, `src/reach-1.cc`, etc. 
+
+The project is built by entering directory `build` and running `cmake ../src -DTCHECKER_PATH=???` where `???` should be replaced by the path to the directory where TChecker has been installed. You may need to specify extra options to `cmake`. In particular you may need to set `CMAKE_PREFIX_PATH` to help `cmake` find the right version of the compilation tools. Once `cmake` has succeeded, you can run command `make` from directory `build`. This will produce an executable for each source file.
+
+The executable programs expects a file name as a parameter. Several TChecker example are provided in the archive: `acyclic.txt`, `csmacd2.txt` and `csmacd5.txt`. Notice that the first implementations of the reachability algorithm will only terminate on `acyclic.txt` dut not on the other two files. Moreover, the reachability check on `csmacd5.txt` takes a long time as the zone graph for this example is very large. From directory `build`, run the program `./reach ../acyclic.txt`. It should display the content of the file `acyclic.txt`.
 
 ## Parsing TChecker input file
 
-The archive contains a pre-installed version of TChecker (in directory `tchecker-0.2`), and the source files of the tutorial (in directory `src`). The file `src/reach.cc` is identical to `src/reach-0.src` and is the starting point of the tutorial. You can choose to update `src/reach.cc` to follow the steps of the tutorial, or simply look at the successive versions of the code in `src/reach-0.cc`, `src/reach-1.cc`, etc. The project is built by entering directory `build` and running `cmake ../src`. You may need to specify options to `cmake`, in particular `-DCMAKE_PREFIX_PATH=...` to help `cmake` find the right version of the compilation tools. Once `cmake` has succeeded, you can run command `make -j8` from directory `build`. This will produce an executable for each source file.
-
-The executable programs expects a file name as a parameter. 
-Several TChecker example are provided in the archive: `acyclic.txt`, `csmacd2.txt` and `csmacd5.txt`. From directory `build`, run the programm `./reach ../acyclic.txt`. It should display the content of the file `acyclic.txt`.
-
-This very simple program reads and parses the file `acyclic.txt` and builds a memory representation of the declarations in the file. The declarations are then output following the TChecker file format. It uses two features from TChecker. The logging facility `log` of type `tchecker::log_t` is used to report errors and warnings by TChecker functions. Here, `log` has been built to report any message to the standard error file `std::cerr`. The program also uses the parsing function `tchecker::parsing::parse_system_declaration(filename, log)` that reads the file at `filename` and parse it. The file should follow the TChecker file format. Any error or warning is reported using `log`.
+The program `reach.cc` (shown below) reads and parses its input file assuming it contains a valid TChecker model. It builds a memory representation of the declarations in the file. The declarations are then output following the TChecker file format. It uses two features from TChecker. The logging facility `log` of type `tchecker::log_t` is used to report errors and warnings by TChecker functions. Here, `log` has been built to report any message to the standard error file `std::cerr`. The program also uses the parsing function `tchecker::parsing::parse_system_declaration(filename, log)` that reads the file at `filename` and parse it. The file should follow the TChecker file format. Any error or warning is reported using `log`.
 
 On success, the parsing function returns a pointer to a system declaration of type `tchecker::parsing::system_declaration_t`. This system declaration contains the list of all the declarations in the input file. Thus, the variable `sysdecl` is simply a memory representation of the input file. Then, the output operator `<<` is used to display the system declaration on the standard output following the TChecker file format.
 
@@ -45,7 +51,7 @@ int main(int argc, char * argv[])
     return 1;
   }
 
-  tchecker::log_t log(std::cerr);
+  tchecker::log_t log(&std::cerr);
 
   tchecker::parsing::system_declaration_t const * sysdecl = nullptr;
   try {
@@ -69,13 +75,13 @@ The first version of our program displayed above is available in file `src/reach
 
 ## Building a zone graph from a system declaration
 
-The next step is to obtain a zone graph of the timed automaton defined by the system declaration. The system declaration is a straightforward memory representation of the input file. In particular, this representation is not suitable for state-space computation algorithms. Computing a suitable representation of the system involves a last step of parsing that we describe now.
+The next step is to obtain a zone graph of the timed automaton defined by the system declaration. The system declaration is a straightforward memory representation of the input file. In particular, this representation is not suitable for state-space computation algorithms. Building a suitable representation of the system involves a last step of parsing that we describe now.
 
-TChecker models consists in a list of declarations. Some of the declarations admit attributes, for instance:
+TChecker models consists in a list of declarations. Some of the declarations have attributes, for instance:
 ```
 edge:P:l1:l2:b{provided: y==1}
 ```
-The `edge` declaration is parsed when the system declaration `sysdecl` is built. However, its list of attributes is not fully parsed: attributes are not interpreted during this phase. Attributes are meant as a way to extend the TChecker file format by providing extra information on the components in a system. There is no fixed list of attributes, and you can safely add your own attributes to any TChecker model with no impact on existing algorithms. The way attributes are interpreted depends on the transition system that is built from the system declaration. For instance, the attribute `provided` in the example above is interpreted as the guard of the edge. A complete list of reserved attributes is specified in TChecker documentation.
+The `edge` declaration is parsed when the system declaration `sysdecl` is built. However, its list of attributes is not fully parsed: attributes are not interpreted during this phase. Attributes are meant as a way to extend the TChecker file format by providing extra information on the components in a system. There is no fixed list of attributes, and you can safely add your own attributes to any TChecker model with no impact on existing algorithms. The way attributes are interpreted depends on the transition system that is built from the system declaration. For instance, the attribute `provided` in the example above is interpreted as the guard of the edge. A complete list of reserved attributes is specified in [TChecker input format documentation](https://github.com/ticktac-project/tchecker/wiki/TChecker-file-format).
 
 The attributes are parsed when a **model** is built from the system declaration. A model contains a representation of the system that is suitable for state-space computation, along with other informations required for state-space generation. For instance, in the example above, the model contains a parsed expression built from the string `y==1` as well at its compilation into a bytecode that is interpreted by TChecker's virtual machine during state-space generation. The first step to build a zone graph consists in building a model from the system declaration. The following definition instantiates a model for a zone graph of a timed automaton from `sysdecl`. Any error or warning dues to attributes parsing is reported using `log`:
 ```c++
@@ -89,7 +95,7 @@ zone_graph_t::ts_t ts(model);
 ```
 This program defines a variable `ts` which is a zone graph of the timed automaton defined in `model`. Several types of zone graphs are defined in the header file `tchecker/zg/zg_ta.hh`. Here, we choose to build a zone graph of type `tchecker::zg::ta::elapsed_extraLUplus_local_t` which is the state-of-the-art approach for timed automata reachability. We introduce the short name `zone_graph_t` to increase code readability.
 
-TChecker introduces several interfaces to the zone graph. Here, we choose the transition system interface (i.e. `zone_graph_t::ts_t`, see also `tchecker::zg::ts_t`), which is the most convenient for implementing the reachability algorithm. TChecker also implements a low-level interface to zone graphs which is not discussed here (see `tchecker::zg::zg_t` for details). Here is the current version of our program:
+TChecker introduces several interfaces to the zone graph. Here, we choose the transition system interface: `zone_graph_t::ts_t` (see also `tchecker::zg::ts_t`) which is the most convenient for implementing the reachability algorithm. TChecker also implements a low-level interface to zone graphs which is not discussed here (see `tchecker::zg::zg_t` for details). Here is the current version of our program:
 
 ```c++
 #include <iostream>
@@ -105,7 +111,7 @@ int main(int argc, char * argv[])
     return 1;
   }
 
-  tchecker::log_t log(std::cerr);
+  tchecker::log_t log(&std::cerr);
 
   tchecker::parsing::system_declaration_t const * sysdecl = nullptr;
   try {
@@ -149,14 +155,13 @@ Capitalized names indicate template parameters to the class `tchecker::ts::ts_t`
 
 The method `initial` returns a range (a pair of iterators) of initial edges. And the method `outgoing_edges` returns a range of outgoing edges of a state `s`. Then, the method `initialize` computes a state `s` and an initial transition `t` from `v`. And the method `next` applies `v` on a state `s` (i.e. `s` becomes its successor along `v`) and it computes a transition `t` from `v`.
 
-The exact content of states and transitions depends on the kind of transition system under consideration. In our example, a state of a zone graph (see `tchecker::ta::zg::state_t`) consists in a tuple of locations (one for each process), a valuation of bounded integer variables, and a zone of clock valuations. Transitions (see `tchecker::ta::zg::transition_t`) provide access to the source state invariant, the target state invariant, the guard of the edge and the clocks reset on the edge.
+The exact content of states and transitions depends on the kind of transition system under consideration. In our example, a state of a zone graph (see `tchecker::ta::zg::state_t`) consists in a tuple of locations (one location for each process), a valuation of bounded integer variables, and a zone of clock valuations. Transitions (see `tchecker::ta::zg::transition_t`) provide access to the source state invariant, the target state invariant, the guard of the edge and the clocks reset on the edge.
 
 The methods `initialize` and `next` return the status of state `s` after computation. The returned value is `tchecker::STATE_OK` when the state and the transition have been computed. Several errors may occur. For instance, the return value `STATE_CLOCKS_GUARD_VIOLATED` means that the transition from state `s` cannot be taken because its guard is not satisfied by any valuation in the zone of `s`. The possible return values are described in file `tchecker/basictypes.hh`.
 
 ## Memory management
 
-The methods of the transition system interface `tchecker::ts::ts_t` do not allocate memory. They take pre-allocated states and transitions as inputs, and set their values according to the edge `v`. States and transitions must be allocated by the caller. TChecker 
-provides state and transition allocators.
+The methods of the transition system interface `tchecker::ts::ts_t` do not allocate memory. They take pre-allocated states and transitions as inputs, and set their values according to the edge `v`. States and transitions must be allocated by the caller. TChecker  provides state and transition allocators.
 
 The reachability algorithm allocates and stores a lot of states. We will thus use a pool allocator that allocates block of states in a single allocation. The algorithm does not store any transition. Thus, we will use a singleton allocator for transitions. The class 
 `tchecker::zg::ta::elapsed_extraLUplus_local_t` not only defines a type of transition system `ts_t`, but also many related types, like the type of states `state_t`, the type of transitions `transition_t`, and types of allocators for states and transitions `state_pool_allocator_t` and `transition_singleton_allocator_t`. We introduce new type aliases for readablity:
@@ -168,20 +173,20 @@ using state_allocator_t = zone_graph_t::state_pool_allocator_t<shared_state_t>;
 using transition_allocator_t = zone_graph_t::transition_singleton_allocator_t<transition_t>;
 ```
 
-TChecker pool allocators return objects equipped with a reference counter. For example, `zone_graph_t::shared_state_t` is a state of type `zone_graph_t::state_t`equipped with a reference counter. The reference counter is used for garbage collection. TChecker implements a garbage collector (see class `tchecker::gc_t`) that continuously scans the memory and releases the objects that are not referenced anymore. The garbage collector is simply created by:
+TChecker pool allocators return objects (states, etc) equipped with a reference counter. For example, `zone_graph_t::shared_state_t` is a state of type `zone_graph_t::state_t`equipped with a reference counter. The reference counter is used for garbage collection. TChecker implements a garbage collector (see class `tchecker::gc_t`) that continuously scans the memory and releases the objects that are not referenced anymore. The garbage collector is simply created by:
 
 ```c++
 tchecker::gc_t gc;
 ```
 
-We will later see that the class `tchecker::gc_t` has two methods `start()` and `stop()` to activate and deactivate garbage collection. But we should first instantiate the allocators of states and transitions. To that purprose, we build a transiton system allocator:
+We will later see that the class `tchecker::gc_t` has two methods `start()` and `stop()` to activate and deactivate garbage collection. But we should first instantiate the allocators of states and transitions. To that purprose, we build a transition system allocator:
 
 ```c++
 using allocator_t = tchecker::ts::allocator_t<state_allocator_t, transition_allocator_t>;
 allocator_t allocator(gc, std::make_tuple(model, 100000), std::tuple());
 ```
 
-`allocator` can allocate states (using a `state_allocator_t` instance) and transitions (using a `transition_allocator_t` instance). The first parameter `gc` is the garbage collector. Thus `gc` will collect the memory allocated by `allocator`. The second parameter `std::make_tuple(model, 100000)` is a tuple of values used to construct the state allocator: the `model`, and the size of an allocation block of states, here 100000. The third parameter `std::tuple()` is a tuple of values used to construct the transition allocator (nothing here).
+Our `allocator` can allocate states (using a `state_allocator_t` instance) and transitions (using a `transition_allocator_t` instance). The first parameter `gc` is the garbage collector. It will be used to collect the memory allocated by `allocator`. The second parameter `std::make_tuple(model, 100000)` is a tuple of values used to construct the state allocator: the `model`, and the size of an allocation block of states, here 100000. The third parameter `std::tuple()` is a tuple of values used to construct the transition allocator (nothing here).
 
 We can now review the new version of our program:
 ```c++
@@ -201,7 +206,7 @@ int main(int argc, char * argv[])
     return 1;
   }
 
-  tchecker::log_t log(std::cerr);
+  tchecker::log_t log(&std::cerr);
 
   tchecker::parsing::system_declaration_t const * sysdecl = nullptr;
   try {
@@ -238,13 +243,13 @@ int main(int argc, char * argv[])
 }
 ```
 
-The call to `gc.start()` starts the garbage collection for all allocators which are registered with `gc` (here, `allocator`). This starts a separate thread of execution that continuously scans the memory and that frees the objects that are not used anymore. When `gc.stop()` is called, the garbage collection thread is stopped.
+The call to `gc.start()` starts garbage collection for all allocators which are registered with `gc` (here, `allocator`). This starts a separate thread of execution that continuously scans the memory and that frees the objects that are not used anymore. When `gc.stop()` is called, the garbage collection thread is stopped.
 
 The program above is available in file `src/reach-2.cc`.
 
-## Implementation for acyclic timed automata
+## Implementation of a reachability algorithm for acyclic timed automata
 
-To simplify, we first consider the case of acyclic timed automata: termination of the reachability algorithm is guaranteed without storing visited nodes. Our goal is to use the zone graph `ts` and the states/transitions `allocator` to generates states. There is one last problem to solve before we an implement a first version of the algorithm. The methods `initialize` and `next` of the transition system `ts` may fail to compute the initial/next state. This is for instance the case when a transition is not fireable from a state. In order to avoid dealing with uncomputable states, TChecker implements the transition system builder `tchecker::ts::builder_ok_t` that only returns computable states (i.e. with status `tchecker::STATE_OK`). The class `tchecker::ts::builder_ok_t` comes with two main methods:
+To simplify, we first consider the case of acyclic timed automata: termination of the reachability algorithm is guaranteed without storing visited nodes. Our goal is to use the zone graph transition system `ts` and the states/transitions `allocator` to generates states. There is one last problem to solve before we an implement a first version of the algorithm. The methods `initialize` and `next` of the transition system `ts` may fail to compute the initial/next state. This is for instance the case when a transition is not fireable from a state. In order to avoid dealing with uncomputable states, TChecker implements the transition system builder `tchecker::ts::builder_ok_t` that only returns computable states (i.e. with status `tchecker::STATE_OK`). The class `tchecker::ts::builder_ok_t` comes with two main methods:
 
 ```c++
 tchecker::range_t<tchecker::ts::builder_ok_t<TS, ALLOCATOR>::initial_iterator_t> initial();
@@ -259,7 +264,7 @@ using builder_t = tchecker::ts::builder_ok_t<zone_graph_t::ts_t, allocator_t>;
 builder_t builder(ts, allocator);
 ```
 
-To summarize, the main differences between `builder` and `ts` is that: `builder` allocates states and transitions, whereas `ts` does not allocate memory, and `builder` only returns pairs of (transition, states) that are fireable (i.e. state has status `tchecker::STATE_OK`), whereas `ts` gives access to all the transitions, even those which are not fireable.
+To summarize, the main differences between `builder` and `ts` is that (1) `builder` allocates states and transitions, whereas `ts` does not allocate memory, and (2) `builder` only returns pairs of (transition, states) that are fireable (i.e. state has status `tchecker::STATE_OK`), whereas `ts` gives access to all the transitions, even those which are not fireable.
 
 We are now ready to write a first version of the reachability algorithm (without visited states):
 
@@ -315,7 +320,7 @@ The standard way to specify reachability properties in TChecker is to label loca
 ```
 location:P:l2{labels: accepting}
 ```
-defines a location `l2` in process `P` that is labeled by `accepting`. The reachability checking algorithm will return true if we search of label `accepting` and `l2` is reachable.
+defines a location `l2` in process `P` that is labeled by `accepting`. The reachability checking algorithm will return true if we search for label `accepting`, and `l2` is reachable.
 
 We first add a definition of predicate `P`:
 
@@ -399,7 +404,7 @@ int main(int argc, char * argv[])
     return 1;
   }
 
-  tchecker::log_t log(std::cerr);
+  tchecker::log_t log(&std::cerr);
 
   tchecker::parsing::system_declaration_t const * sysdecl = nullptr;
   try {
@@ -459,7 +464,7 @@ std::unordered_set<state_ptr_t> visited_states(...);
 
 Then, every time a state is generated, we first check if the state belongs to `visited_states`. If no, the state is pushed on `stack` and added to `visited_states`, if yes the state is ignored.
 
-However, this solution is not satisfying since we are left with two objects: `allocator` and `visited_states` that share addresses in memory (pointers to states). In particular, we must ensure that the lifetime of `allocator` exceeds the lifetime of `visited_states`. Moreover, this solution does not scale well to more complex situations: for instance, if we want to build a reachbaility graph instead of only storing visited nodes.
+However, this solution is not satisfying since we are left with two objects: `allocator` and `visited_states` that share addresses in memory (pointers to states). In particular, we must ensure that the lifetime of `allocator` exceeds the lifetime of `visited_states`. Moreover, this solution does not scale well to more complex situations: for instance, if we want to build a reachability graph instead of only storing visited nodes.
 
 ### Storing the visited states in a graph
 
@@ -482,12 +487,11 @@ using transition_allocator_t = zone_graph_t::transition_singleton_allocator_t<tr
 using allocator_t = tchecker::ts::allocator_t<node_allocator_t, transition_allocator_t>;
 ```
 
-The novelty is that we have introduced a new type `node_t`. 
-In TChecker, we make the following difference between states and nodes. States come from transition systems and only contain information that is relevant to the transition system. Then TChecker algorithms traverse transitions systems and build graphs to store relevant information, for instance reachable nodes, or a reachability graph. The nodes of the graph derives from states. They usually store extra informations along with the states, that are needed bh the algorithms. As an example, our reachability algorithm builds the set of visited nodes (which is a graph). It could also build a reachability graph over the transition system (see later). We make a similar distinction between transition (from transition systems) and edges (from graphs). 
+The novelty is that we have introduced a new type `node_t`. In TChecker, we make the following difference between states and nodes. States come from transition systems and only contain information that is relevant to the transition system. Then TChecker algorithms traverse transitions systems and build graphs to store relevant information, for instance reachable nodes, or a reachability graph. The nodes of the graph derives from states. They usually store extra informations along with the states, that are needed by the algorithms. As an example, our reachability algorithm builds the set of visited nodes (which is a graph). It could also build a reachability graph over the transition system (see later). We make a similar distinction between transition (from transition systems) and edges (from graphs). 
 
-Since the reachability algorithm does not need to store extra information along with states, the type `node_t` defined above is simply an alias for the type of states of the zone graph `state_t`. We then introduce the type `node_ptr_t` which corresponds to shared pointer on `node_t` using reference counters to track unsued nodes.
+Since the reachability algorithm does not need to store extra information along with states, the type `node_t` defined above is simply an alias for the type of states of the zone graph `state_t`. We then introduce the type `node_ptr_t` which corresponds to shared pointer on `node_t` using reference counters to track unused nodes.
 
-The types `delegate_hash_t` and `delegate_equal_to_t` introduce hash function and equality predicate over shared pointers that computes the hash code, and check equality, respectively, of objects pointed by shared objects. They will be used to implement the set of visited nodes.
+The types `delegate_hash_t` and `delegate_equal_to_t` introduce hash function and equality predicate over shared pointers that respectively computes the hash code, and checks equality of objects pointed by shared objects. They will be used to implement the set of visited nodes.
 
 Finally, the allocator type aliases are as before except that states have been renamed as nodes. Notice that state allocators can be used to allocate nodes, even in the case where nodes extends states.
 
@@ -536,7 +540,7 @@ private:
 };
 ```
 
-The class `graph_t` derives from `tchecker::graph::find_graph_t` that stores nodes and can answer membership queries. It also owns an instance of the transition system allocator `allocator_t`. As explained above, the main goal of our class `graph_t` is to handle memory management since nodes are stored by both the allocator and the set of visited nodes. Unsurprisingly, the only methods that are defined by the class `graph_t` concern memory management. They ensure that the set of visited nodes is cleared before memory is freed.
+The class `graph_t` derives from `tchecker::graph::find_graph_t` that stores nodes and that can answer membership queries. Our class `graph_t` also owns an instance of the transition system allocator `allocator_t`. As explained above, the main goal of our class `graph_t` is to handle memory management since nodes are stored by both the allocator and the set of visited nodes. Unsurprisingly, the only methods that are defined by the class `graph_t` concern memory management. They ensure that the set of visited nodes is cleared before memory is freed.
 
 Aside from memory management, the main functionalities offered by `graph_t` come from two methods of the class `tchecker::graph::find_graph_t`:
 
@@ -545,7 +549,7 @@ NODE_PTR const & find(NODE_PTR const & n);
 bool add_node(NODE_PTR const & n);
 ```
 
-The method `find` returns a node equal to `n` in the graph if it exists. It returns `n` otherwise. The method `add_node` is used to add a node to the graph.
+The method `find` returns a pointer to a node equal to `n` in the graph if it exists. It returns `n` otherwise. The method `add_node` is used to add a node to the graph.
 
 We can now use our graph in function `reachable` to ensure termination of the reachability algorithm:
 
@@ -594,9 +598,9 @@ bool reachable(TS & ts, ALLOCATOR & allocator, GRAPH & g, PREDICATE P)
 }
 ```
 
-The function `reachable` takes a new parameter `g`: the graph. Each time a node is computed, we first check if this node can be found in `g`. If this is the case, the new node is simply ignored.
+The function `reachable` takes a new parameter `g`: the graph. Each time a node is computed, we first check if this node can be found in `g`. If this is the case, the new node is simply ignored. Otherwise, the new node is added to the graph, and pushed onto the stack for exploration.
 
-Finally, the function `main` needs to instantiate the a graph instead of an allocator. We use the method `ts_allocator` of class `graph_t` to provide the transition system allocator of teh graph to the transition system builder.
+Finally, the function `main` needs to instantiate the a graph instead of an allocator. We use the method `ts_allocator` of class `graph_t` to provide the transition system allocator of the graph to the transition system builder.
 
 ```c++
 int main(int argc, char * argv[])
@@ -606,7 +610,7 @@ int main(int argc, char * argv[])
     return 1;
   }
 
-  tchecker::log_t log(std::cerr);
+  tchecker::log_t log(&std::cerr);
 
   tchecker::parsing::system_declaration_t const * sysdecl = nullptr;
   try {
@@ -644,7 +648,7 @@ The full program is available in `src/reach-5.cc`
 
 ## Building a certificate of (un-)reachability
 
-Finally, we want to produce a certificate or (un-)reachability in the form of a reachability graph. The graph will contain a path from a root node to a node label by `label` when `label` is reachable. First, we extend our graph in order to store edges. Second, we modify the reachability algorithm to build the edges of the graph. Finally, the third step consists in outputting the graph that has been computed by function `reachable`.
+Finally, we want to produce a certificate or (un-)reachability in the form of a reachability graph. The graph will contain a path from a root node to a node labelled by `label` when `label` is reachable. Otherwise, the graph will contain all the reachable nodes and edges between them. First, we extend our graph in order to store edges. Second, we modify the reachability algorithm to build the edges of the graph. Finally, the third step consists in outputting the graph that has been computed by function `reachable`.
 
 ### Defining the graph
 
@@ -702,7 +706,7 @@ We first define a new class `node_impl_t` for node implementations. The main dif
 
 Nodes and edges will be allocated using pool allocators. We thus introduce `shared_node_t` and `shared_edge_t` that extend nodes and edges with a reference counter to allow garbage collection. We introduce pointers to shared nodes and shared edges. Finally, nodes `node_t` and edges `edge_t` are instantiation of `node_impl_t` and `edge_impl_t` with types properly instantiated. In the sequel, we will only use pointers to nodes `node_ptr_t` and edges `edge_ptr_t`.
 
-TChecker pool allocators need to know the allocation size of objects. They do not use operator `sizeof` but specializations of the template `tchecker::allocation_size_t`. This enabled to allocate more memory than the default size of the allocated objects. This is used in some applications for efficiency reasons. So, the next step is to specialize `tchecker::allocation_size_t` to our new types of nodes and edges. In our settings, we just need to allocate the exact size of the objects as returned by `sizeof`:
+TChecker pool allocators need to know the allocation size of objects. They do not use operator `sizeof` but specializations of the template `tchecker::allocation_size_t`. This enables to allocate more memory than the default size of the allocated objects. This is used in some applications for efficiency reasons. So, the next step is to specialize `tchecker::allocation_size_t` to our new types of nodes and edges. In our settings, we just need to allocate the exact size of the objects as returned by `sizeof`:
 
 ```c++
 namespace tchecker {
@@ -730,7 +734,7 @@ namespace tchecker {
 } // end of namespace tchecker
 ```
 
-In the last step, we define the graph. As before, it owns a transition system allocator for nodes and transitions. It also derives from `tchecker::graph::find_graph_t` for storing nodes and answering queries membership. This new graph also derives from `tchecker::graph::directed::graph_t` to store edges. It also owns a pool allocator of edges. Finally, it also stores the list of root nodes to allow exploration of the graph.
+In the last step, we define the graph. As before, it owns a transition system allocator for nodes and transitions. It also derives from `tchecker::graph::find_graph_t` for storing nodes and answering membership queries. This new graph also derives from `tchecker::graph::directed::graph_t` to store edges. It also owns a pool allocator of edges. Finally, it also stores the list of root nodes to allow exploration of the graph.
 
 ```c++
 using delegate_hash_t = tchecker::intrusive_shared_ptr_delegate_hash_t;
@@ -847,7 +851,7 @@ namespace reach {
 } // end of namespace reach
 ```
 
-The first main features of `graph_t` is that it abstracts memory management issues from the algorithm. The graph is responsible of emptying the datastructures before the memory is freed by the allocators (see method `clear`, `destruct_all` and `free_all`).
+The first main features of `graph_t` is that it abstracts memory management issues from the algorithm. The graph is responsible of emptying the data structures before the memory is freed by the allocators (see method `clear`, `destruct_all` and `free_all`).
 
 The second important feature is that `graph_t` provides an interface to build the graph (see methods `add_node`, `add_root_node` and `add_edge`), as well as an interface to explore the graph (see methods `root_nodes`, `outgoing_edges`, `edge_src` and `edge_tgt`). This will allow to build the graph in function `reachable`, and to traverse it to display the certificate (see function `output` later).
 
@@ -968,7 +972,7 @@ int main(int argc, char * argv[])
     return 1;
   }
 
-  tchecker::log_t log(std::cerr);
+  tchecker::log_t log(&std::cerr);
 
   tchecker::parsing::system_declaration_t const * sysdecl = nullptr;
   try {
