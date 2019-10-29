@@ -648,7 +648,7 @@ The full program is available in `src/reach-5.cc`
 
 ## Building a certificate of (un-)reachability
 
-Finally, we want to produce a certificate or (un-)reachability in the form of a reachability graph. The graph will contain a path from a root node to a node labelled by `label` when `label` is reachable. Otherwise, the graph will contain all the reachable nodes and edges between them. First, we extend our graph in order to store edges. Second, we modify the reachability algorithm to build the edges of the graph. Finally, the third step consists in outputting the graph that has been computed by function `reachable`.
+Finally, we want to produce a certificate of (un-)reachability in the form of a reachability graph. The graph will contain a path from a root node to a node labelled by `label` when `label` is reachable. Otherwise, the graph will contain all the reachable nodes and edges between them. First, we extend our graph in order to store edges. Second, we modify the reachability algorithm to build the edges of the graph. Finally, the third step consists in outputting the graph that has been computed by function `reachable`.
 
 ### Defining the graph
 
