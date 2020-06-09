@@ -22,7 +22,7 @@ We assume that all dependencies have been successfully installed.
 ## Clone the repository:
 
 ```
-git clone https://github.com/fredher/tchecker.git
+git clone https://github.com/ticktac-project/tchecker.git
 ```
 This will create a directory `tchecker` in the current directory, that contains a fully functional local clone of the project.
 
