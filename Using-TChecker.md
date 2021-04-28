@@ -40,7 +40,7 @@ The `covreach` algorithm can be invoked with the following command:
 tchecker covreach OPTIONS model.txt
 ```
 
-where OPTIONS are described below, and `model.txt` is a timed automaton model specified using the [TChecker file format](https://github.com/fredher/tchecker/wiki/TChecker-file-format).
+where OPTIONS are described below, and `model.txt` is a timed automaton model specified using the [TChecker file format](https://github.com/ticktac-project/tchecker/wiki/TChecker-file-format).
 
 ```
 -c cover         where cover is one of the following:
