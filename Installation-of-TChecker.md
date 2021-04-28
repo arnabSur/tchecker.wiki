@@ -1,4 +1,4 @@
-Binary distributions can be found from the [Releases page](https://github.com/fredher/tchecker/releases). The instructions below are for installation from the sources. Please, notice that these instructions have only been tested on Linux (Ubuntu and Debian) and Mac OS X. The installation instructions below may not work for other operating systems. Please contact us in case of problem.
+Binary distributions can be found from the [Releases page](https://github.com/ticktac-project/tchecker/releases). The instructions below are for installation from the sources. Please, notice that these instructions have only been tested on Linux (Ubuntu and Debian) and Mac OS X. The installation instructions below may not work for other operating systems. Please contact us in case of problem.
 
 # Requirements
 
@@ -11,9 +11,9 @@ should work. Apple LLVM >= 10.0.0 works)
 * bison (>= 3.0.4)
 * The Boost library (>= 1.65.0 -- probably works with earlier versions)
 * Doxygen (>= 1.8.15 -- probably works with earlier versions)
-* Catch2 (>= 2.7.0)
+* Catch2 (>= 2.7.0 -- ONLY WORKS WITH v2)
 
-Catch2 can be obtained from [Catch2 github repository](https://github.com/catchorg/Catch2). Please, refer to Catch2 tutorial for [installation instructions](https://github.com/catchorg/Catch2/blob/master/docs/cmake-integration.md#installing-catch2-from-git-repository).
+Catch2 can be obtained from [Catch2 github repository](https://github.com/catchorg/Catch2). Please, refer to Catch2 tutorial for [installation instructions](https://github.com/catchorg/Catch2/blob/master/docs/cmake-integration.md#installing-catch2-from-git-repository). Please, notice that TChecker only works with Catch2 v2. It will not compile against Catch2 v3.
 
 # Building and installing TChecker
 
@@ -45,9 +45,9 @@ Run the following command to configure the build:
 cmake ../tchecker -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/path/to/install
 ```
 
-In the command above, `/path/to/install` shall be replaced by the desired installation path. Please, refer to [Configuration options](https://github.com/fredher/tchecker/wiki/Installation-of-TChecker/_edit#configuration-options) for details.
+In the command above, `/path/to/install` shall be replaced by the desired installation path. Please, refer to [Configuration options](https://github.com/ticktac-project/tchecker/wiki/Installation-of-TChecker/_edit#configuration-options) for details.
 
-In case you elect to build TChecker shared library (see [Configuration options](https://github.com/fredher/tchecker/wiki/Installation-of-TChecker/_edit#configuration-options) below), you shall make the installation directory visible to `ld`. If you install TChecker in a standard location (e.g. `/usr/local`), you shall run command `ldconfig`. Otherwise, you shall add the directory containing `libtchecker.so` to system variable `LD_LIBRARY_PATH`.
+In case you elect to build TChecker shared library (see [Configuration options](https://github.com/ticktac-project/tchecker/wiki/Installation-of-TChecker/_edit#configuration-options) below), you shall make the installation directory visible to `ld`. If you install TChecker in a standard location (e.g. `/usr/local`), you shall run command `ldconfig`. Otherwise, you shall add the directory containing `libtchecker.so` to system variable `LD_LIBRARY_PATH`.
 
 ### Mac OS X users
 
@@ -57,7 +57,7 @@ The version of `bison` that is shipped with Apple development tools is quite old
 cmake ../tchecker -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/path/to/install -DCMAKE_PREFIX_PATH=/path/to/bison
 ```
 
-In the command above, `/path/to/bison` shall be replaced by the actual path to the newer `bison` executable. And `/path/to/install` shall be replaced by the desired installation path. Please, refer to [Configuration options](https://github.com/fredher/tchecker/wiki/Installation-of-TChecker/_edit#configuration-options) for details.
+In the command above, `/path/to/bison` shall be replaced by the actual path to the newer `bison` executable. And `/path/to/install` shall be replaced by the desired installation path. Please, refer to [Configuration options](https://github.com/ticktac-project/tchecker/wiki/Installation-of-TChecker/_edit#configuration-options) for details.
 
 ### Configuration options
 
@@ -83,4 +83,4 @@ make install
 
 Option `-j5` launches 5 parallel compilation jobs. The value 5 shall be adapted to match the number of CPU cores on your system.
 
-The installation procedure creates four directories: `bin`, `lib`, `include` and `share/doc/tchecker/html` in the installation directory. The TChecker tools can be found in directory `bin` (see [Using TChecker](https://github.com/fredher/tchecker/wiki/Using-TChecker)). The development tools are provided in the other directories: the headers in `include`, the library in `lib`, and the Doxygen documentation in `share/doc/tchecker/html`.
+The installation procedure creates four directories: `bin`, `lib`, `include` and `share/doc/tchecker/html` in the installation directory. The TChecker tools can be found in directory `bin` (see [Using TChecker](https://github.com/ticktac-project/tchecker/wiki/Using-TChecker)). The development tools are provided in the other directories: the headers in `include`, the library in `lib`, and the Doxygen documentation in `share/doc/tchecker/html`.
