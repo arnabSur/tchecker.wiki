@@ -15,10 +15,10 @@ reachability algorithm for transition systems.
 1. [Implementation of the reachability algorithm](#implementation-of-the-reachability-algorithm)
 1. [Adding predicate P for reachability checking](#adding-predicate-p-for-reachability-checking)
 1. [Building a (un-)reachability certificate](#building-a-un-reachability-certificate)
-     1. [Abstract waiting containers](#abstract-waiting-containers)
-     1. [The reachability graph](#the-reachability-graph)
-     1. [Building the graph during reachability analysis](#building-the-graph-during-reachability-analysis)
-     1. [Outputting the reachability graph](#outputting-the-reachability-graph)
+    1. [Abstract waiting containers](#abstract-waiting-containers)
+    1. [The reachability graph](#the-reachability-graph)
+    1. [Building the graph during reachability analysis](#building-the-graph-during-reachability-analysis)
+    1. [Outputting the reachability graph](#outputting-the-reachability-graph)
 
 ## The reachability algorithm
 
