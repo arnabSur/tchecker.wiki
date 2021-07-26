@@ -37,13 +37,11 @@ Identifiers are any string containing letters, numbers, underscore
 1. [The `edge` declaration](#the-edge-declaration)
 1. [The `sync` declaration](#the-sync-declaration)
 1. [Attributes](#attributes)
-   1. [Finite-state machines](#finite-state-machines)
-   1. [Timed automata](#timed-automata)
+   1. [Supported location attributes](#supported-location-attributes)
+   1. [Supported edge attributes](#supported-edge-attributes)
 1. [Expressions](#expressions)
 1. [Statements](#statements)
 1. [Semantics](#semantics)
-   1. [Finite-state machines](#finite-state-machines-1)
-   1. [Timed automata](#timed-automata-1)
 
 # The `system` declaration
 
@@ -321,7 +319,6 @@ The `{attributes}` part of the declaration can be omitted if no
 attribute is associated to the synchronisation (or it can be left empty:
 `{}`). See section [Attributes](#attributes) for details.
 
-
 # Attributes
 
 Attributes allow to define properties of declarations. A list of attributes
@@ -337,7 +334,7 @@ analyse the model (without taking the unknown attribute into account).
 
 Current models support the attributes described below.
 
-## Supported location attributes:
+## Supported location attributes
 
 - `initial:` (no value) declares an initial location. Each process
   shall have at least one initial location, and it can have several of
@@ -358,7 +355,7 @@ Current models support the attributes described below.
 - `urgent:` (no value) declares the location urgent (see
   [Semantics](#semantics) for details).
 
-## Supported edge attributes:
+## Supported edge attributes
 
 - `provided: expression` declares the guard of the edge. See section
   [Expressions](#expressions) for details on expressions.
