@@ -71,16 +71,14 @@ In the command above, `/path/to/bison` shall be replaced by the actual path to t
 
 - you may build a project for you favorite IDE adding option `-G my_ide` to the command above (`my_ide` should be replaced by your favorite IDE, see the output of `cmake -h` for available generators).
 
-## Building and installing TChecker
+## Compilation and installation
 
 The commands below build TChecker and its documentation in the `build` directory, and then install TChecker in the chosen installation directory (i.e. the directory specified with option `CMAKE_INSTALL_PREFIX`).
 
 ```
-make -j5
+make -j
 make doc
 make install
 ```
 
-Option `-j5` launches 5 parallel compilation jobs. The value 5 shall be adapted to match the number of CPU cores on your system.
-
-The installation procedure creates four directories: `bin`, `lib`, `include` and `share/doc/tchecker/html` in the installation directory. The TChecker tools can be found in directory `bin` (see [Using TChecker](https://github.com/ticktac-project/tchecker/wiki/Using-TChecker)). The development tools are provided in the other directories: the headers in `include`, the library in `lib`, and the Doxygen documentation in `share/doc/tchecker/html`.
+Option `-j` launches parallel compilation jobs. The installation procedure creates four directories: `bin`, `lib`, `include` and `share/doc/tchecker/html` in the installation directory. The TChecker tools can be found in directory `bin` (see [Using TChecker](https://github.com/ticktac-project/tchecker/wiki/Using-TChecker)). The development tools are provided in the other directories: the headers in `include`, the library in `lib`, and the Doxygen documentation in `share/doc/tchecker/html`.

@@ -1,3 +1,7 @@
+*Foreword:* this document describes the TChecker file format for TChecker v0.3 and above
+which extends the file format used in previous versions of TChecker. In case you
+want to use previous versions of TChecker, please refer to the [file format documentation up to v0.2](https://github.com/ticktac-project/tchecker/wiki/TChecker-file-format-v0.2).
+
 The TChecker file format is used to describe timed automata. A file
 consists in a sequence of declarations of processes, clocks,
 locations, edges, etc, as described below. Declarations can appear in
@@ -11,7 +15,8 @@ declared before it is used.
 All declarations appear in the same global scope. Hence, all declared
 variables (bounded integers, clocks, etc) are global. Local variables
 can be simulated by adding a prefix to the name of the variable,
-e.g. `P1_x` instead of `x` for clock `x` of process `P1`.
+e.g. `P1_x` may represent a clock `x` in process `P1`, and `P2_x`
+an other clock `x` in process `P2`.
 
 A comment starts with symbol `#` and runs till the end of the line.
 
@@ -43,22 +48,26 @@ Identifiers are any string containing letters, numbers, underscore
 # The `system` declaration
 
 ```
-system:id
+system:id{attributes}
 ```
 
-where `id` is the identifier of the system.
+declares a system with identifier `id` and given `attributes`. There shall be
+only one `system` declaration in a TChecker file. And it shall appear as the
+first declaration in the file.
 
-There shall be only one `system` declaration in a TChecker file. And
-it shall appear as the first declaration in the file.
+The `{attributes}` part of the declaration can be ommitted if no
+attribute is associated to the system (or it can be left empty:
+`{}`). See section [Attributes](#attributes) for details.
 
 # The `process` declaration
 
 ```
-process:id
+process:id{attributes}
 ```
 
-where `id` is the identifier of the process. No other process shall have
-the same identifier.
+declares a process with identifier `id` and given `attributes`. No other process
+shall have the same identifier.
+
 
 A `process` declaration declares a process name. It does not declare a
 new scope. Hence all declarations following the process declaration
@@ -71,25 +80,33 @@ type, the process declaration and all the related declarations
 writing a script that generates the TChecker model and that handles
 process instantiation smoothly.
 
+The `{attributes}` part of the declaration can be ommitted if no
+attribute is associated to the process (or it can be left empty:
+`{}`). See section [Attributes](#attributes) for details.
+
 
 # The `event` declaration
 
 ```
-event:id
+event:id{attributes}
 ```
 
-where `id` is the identifier of the event. No other event shall have the
-same identifier.
+declares an event with identifier `id` and given `attributes`. No other event
+shall have the same identifier.
+
+The `{attributes}` part of the declaration can be ommitted if no
+attribute is associated to the event (or it can be left empty:
+`{}`). See section [Attributes](#attributes) for details.
 
 
 # The `clock` declaration
 
 ```
-clock:size:id
+clock:size:id{attributes}
 ```
 
-declares an array of `size` clocks with identifier `id`. No other
-clock shall have the same identifier.
+declares an array of `size` clocks with identifier `id` and given `attributes`.
+No other clock shall have the same identifier.
 
 For instance:
 
@@ -109,7 +126,7 @@ declares an array `y` of 10 clocks. Then, `y[0]` is the first clock, and
 Out-of-bounds access like `y[10]` are detected and raise a fatal error
 when the model is analysed.
 
-Clocks have an implicit domain of values ranging from 0 to +infinity,
+Clocks have an implicit domain of values ranging from 0 to infinity,
 and implicit initial value 0. Clocks only admit a restricted set of
 operations (see [Expressions](#expressions) and
 [Statements](#statements) for details). Some errors can be detected at
@@ -123,17 +140,20 @@ for zone abstractions are harder to compute (and often much less precise)
 when using clock arrays. This may result in exponentially bigger zone
 graphs. We thus recommend to avoid using clock arrays when possible.
 
+The `{attributes}` part of the declaration can be ommitted if no
+attribute is associated to the clock (or it can be left empty:
+`{}`). See section [Attributes](#attributes) for details.
 
 # The `int` declaration
 
 ```
-int:size:min:max:init:id
+int:size:min:max:init:id{attributes}
 ```
 
 declares the array of `size` bounded integer variables with identifier
-`id`. Each variable in the array takes values between `min` and `max`
-(both included) and initial value `init`. No other integer variable
-shall have the same identifier.
+`id` and given `attributes`. Each variable in the array takes values between
+`min` and `max` (both included) and initial value `init`. No other integer
+variable shall have the same identifier.
 
 For instance:
 
@@ -164,6 +184,10 @@ value 127, then adding 1 to `i` is illegal. Illegal statements are
 simply deemed invalid and not executable (see section
 [Semantics](#semantics) for details).
 
+The `{attributes}` part of the declaration can be ommitted if no
+attribute is associated to the integer variable (or it can be left
+empty: `{}`). See section [Attributes](#attributes) for details.
+
 
 # The `location` declaration
 
@@ -174,11 +198,11 @@ location:p:id{attributes}
 declares location with identifier `id` in process with identifier
 `p`, and given `attributes`. The process identifier `p` shall have
 been declared previously. No other location within process `p` shall
-have the same identifier. It is perfectly valid that two locations in
+have the same identifier `id`. It is perfectly valid that two locations in
 different processes have the same identifier.
 
 The `{attributes}` part of the declaration can be ommitted if no
-attribute is associated to the location (or it can be empty:
+attribute is associated to the location (or it can be left empty:
 `{}`). See section [Attributes](#attributes) for details.
 
 
@@ -196,20 +220,20 @@ have been declared as well, and they shall both belong to process
 declared.
 
 The `{attributes}` part of the declaration can be omitted if no
-attribute is associated to the location (or it can be empty:
+attribute is associated to the edge (or it can be left empty:
 `{}`). See section [Attributes](#attributes) for details.
 
 
 # The `sync` declaration
 
 ```
-sync:sync_constraints
+sync:sync_constraints{attributes}
 ```
 
-declares a synchronisation constraint. `sync_constraints` is a
-column-separated list of synchronisation constraints of the form `p@e`
-or `p@e?` where `p` is a process name, `e` is an event name, and the
-option question mark `?` denotes a weak synchronisation. Process `p`
+declares a synchronisation constraint with given `attributes`.
+`sync_constraints` is a column-separated list of synchronisation constraints of
+the form `p@e` or `p@e?` where `p` is a process name, `e` is an event name, and
+the option question mark `?` denotes a weak synchronisation. Process `p`
 and event `e` shall have been declared before the synchronisation is
 declared.
 
@@ -293,16 +317,17 @@ is instantiated as soon as at least one of the constraint can be
 instantiated. Hence there is no global edge when `P1` has no `e`
 labelled edge, and `P2` has no `f` edge.
 
+The `{attributes}` part of the declaration can be omitted if no
+attribute is associated to the synchronisation (or it can be left empty:
+`{}`). See section [Attributes](#attributes) for details.
+
 
 # Attributes
 
-Attributes allow to define properties of declarations. Currently, only
-`edge` and `location` declarations support attributes.
-
-A list of attributes `{attributes}` is a colon-separated list of
-pairs `key:value`. Keys are identifier and values are any string not
-containing reserved symbols `:`, `@` and spaces. The value may be
-empty.
+Attributes allow to define properties of declarations. A list of attributes
+`{attributes}` is a colon-separated list of pairs `key:value`. Keys are
+identifier and values are any string not containing reserved symbols `:`, `@`
+and spaces. The value may be empty.
 
 There is no fixed list of allowed attributes. New attributes can be
 introduced at will as a way to provide information to
@@ -312,10 +337,7 @@ analyse the model (without taking the unknown attribute into account).
 
 Current models support the attributes described below.
 
-
-## Finite-state machines
-
-Supported location attributes:
+## Supported location attributes:
 
 - `initial:` (no value) declares an initial location. Each process
   shall have at least one initial location, and it can have several of
@@ -330,30 +352,19 @@ Supported location attributes:
   location. See section [Expressions](#expressions) for details on
   expressions
 
-Supported edge attributes:
-
-- `provided: expression` declares the guard of the edge. See section
-  [Expressions](#expressions) for details on expressions.
-
-- `do: statement` declares the statement of the edge. See section
-  [Statements](#statements) for details on statements.
-
-NB: finite-state models shall have no `clock` declaration. As a
-result, expression and statements shall not involve clocks.
-
-
-## Timed automata
-
-Extends attributes supported by finite-state machines with the
-following ones, for locations:
-
 - `committed:` (no value) declares the location committed (see
   [Semantics](#semantics) for details).
 
 - `urgent:` (no value) declares the location urgent (see
   [Semantics](#semantics) for details).
 
+## Supported edge attributes:
 
+- `provided: expression` declares the guard of the edge. See section
+  [Expressions](#expressions) for details on expressions.
+
+- `do: statement` declares the statement of the edge. See section
+  [Statements](#statements) for details on statements.
 
 # Expressions
 
@@ -421,17 +432,35 @@ where `CLOCK_ID` is a clock identifier.
 
 # Statements
 
-Statements are sequences of assignements or `nop`:
+Statements are sequences of assignements, `while` loops, `if` statements or `nop`:
 
 ```
 stmt ::= statement
        | statement ; stmt
 
-statement ::= int_assignment
-            | clock_assignment
-	    | nop
+statement ::= simple_statement
+            | if_statement
+            | while_statement
 
-int_assignement ::= lvalue_int = int_term
+simple_statement ::= int_assigment
+                   | clock_assigment
+                   | local_statement
+                   | nop
+
+if_statement ::= if expr then stmt end
+               | if expr then stmt else stmt end
+
+while_statement ::= while expr do stmt end
+```
+
+The expressions `expr` appearing as conditionals in `if` and `while` statements
+should not contain any clock constraints.
+
+Assignments operate in the standard way: the value of a term is assigned to a
+left-value expression: a one-dimensional variable, the cell of an array, etc.
+
+```
+int_assignment ::= lvalue_int = int_term
 ```
 
 Assignments to clock variables are restricted to assignment of a
@@ -440,7 +469,30 @@ y ` or `x = d + y` where d is any integer term:
 
 ```
 clock_assignment ::= lvalue_clock = int_term
-		   | lvalue_clock = int_term + lvalue_clock
+		               | lvalue_clock = int_term + lvalue_clock
+```
+
+Local statements allow to declare local variables:
+
+```
+local_statement ::= local id
+                  | local id = term
+                  | local id[term]
+```
+
+The first statement declares a uninitialised local variable `id`. The second one
+declares a local variable `id` initialised to the value of `term`. And the last
+statement declares an array `id` of local variables of the size given by the
+value of `term`.
+
+Local variables can be used to define loop ranges, for instances:
+
+```
+local i = 0;
+while (i < 10) do
+  ...
+  i = i + 1
+end
 ```
 
 **Please, notice that statements are evaluated sequentially (not
@@ -450,57 +502,35 @@ and `j` having value `3` as well.
 
 # Semantics
 
-## Finite-state machines
+The *configurations* of the timed automaton consists in a tuple of
+locations L and a valuation V of the bounded integer variables (as for
+finite-state machines) and a valuation X of the clocks in the model.
 
-A *configuration* of the finite-state machine consists in a tuple of
-locations L (one location per process) and a valuation V of the
-bounded integer variables in the model.
+The *initial configurations* are triples (L,V,X) such that L is a tuple of
+initial locations, V maps each variable to its initial value, and X maps each
+clock to 0, and the `invariant` attribute if each location in L is satisfied by
+V and X.
 
-The *initial configurations* are pairs (L,V) such that L is a tuple of
-initial locations, V maps each variable to its initial value, and V
-satisfies the `invariant` attribute of each location in L.
+There are two kinds of *transitions*:
 
-There is a *transition* (L,V) -- E -> (L',V') if there is a tuple E of
-edges from L that instantiates a `sync` declaration, or E consists of
+There is a *discrete transition* (L,V,X) -- E -> (L',V',X') if there is a tuple
+E of edges from L that instantiates a `sync` declaration, or E consists of
 a single asynchronous edge, and:
 
-- the `provided` attribute of each edge in E is satisfied by V
+- the `provided` attribute of each edge in E is satisfied by V and X,
 
-- V' is obtained from V by applying the `do` attribute of each edge
+- V' and X' is obtained from V and X by applying the `do` attribute of each edge
   in E consecutively
 
 - for each variable i, V'(i) is in the domain of i
 
 - L' is obtained from L according to the edges in E
 
-- and V' satisfies the `invariant` of each location in in L'
+- V' and X' satisfies the `invariant` of each location in in L'
 
-This defines a transition system with configurations, initial
-configurations and transitions as described above.
+- and E involves (at least) one process with a `committed` location in L if any
 
-
-### Timed automata
-
-The *configurations* of the timed automaton consists in a tuple of
-locations L and a valuation V of the bounded integer variables (as for
-finite-state machines) and a valuation X of the clocks in the model.
-
-The *initial configurations* are triples (L,V,X) such that L and V are
-initial as for the finite-state machine, X maps each clock to 0, and
-the `invariant` attribute if each location in L is satisfied by V and
-X.
-
-There are two kinds of *transitions*. Discrete transitions (L,V,X) --
-E -> (L',V',X') are defined as for finite-state machines, and
-furthermore:
-
-- clocks are taken into account for the evaluation of `provided`,
-  `invariant` and `do` attributes of locations and edges in L and E
-
-- and E involves (at least) a process with a `committed` location in L
-  if any
-
-Timed transitions (L,V,X) ---> (L,V,X')
+There is a *timed transition* (L,V,X) ---> (L,V,X') if:
 
 - L has no `committed` and no `urgent` location
 
@@ -511,3 +541,6 @@ Timed transitions (L,V,X) ---> (L,V,X')
 
 This defines a transition system with configurations, initial
 configurations and transitions as described above.
+
+*NB*: due to `while` statements, the evaluation of a discrete transition may not
+terminate. This is considered as an error in the model.
