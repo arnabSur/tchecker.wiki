@@ -1,7 +1,7 @@
 # Coding a reachability algorithm using TChecker libraries
 
 *Foreword:* this version of the tutorial is for TChecker v0.3 and above. In case you
-want to use previous versions of TChecker, please refer to the [tutorial up tov0.2](https://github.com/ticktac-project/tchecker/wiki/Implementing-a-reachability-algorithm-using-TChecker-libraries-v0.2)
+want to use previous versions of TChecker, please refer to the [tutorial up to v0.2](https://github.com/ticktac-project/tchecker/wiki/Implementing-a-reachability-algorithm-using-TChecker-libraries-v0.2)
 
 
 This tutorial shows how to use TChecker libraries to program a standard
