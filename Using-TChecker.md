@@ -9,6 +9,7 @@ the tools with command-line option `-h` lists all available command-line
 options.
 
 1. [The tool `tck-reach`](#the-tool-tck-reach)
+1. [The tool `tck-simulate`](#the-tool-tck-simulate)
 1. [The tool `tck-syntax`](#the-tool-tck-syntax)
 
 # The tool `tck-reach`
@@ -58,6 +59,24 @@ reads from standard input if file is not provided
 - `--table-size` specifies the size of hash tables. The performances of TChecker
   rely on the absence of collisions in hash table. Thus, we recommend to
   increase the size of hash tables for big models.
+
+# The tool `tck-simulate`
+
+The tool `tck-simulate` is a simulator of timed automata models. It can do randomized simulation as well as interactive simulation. It also outputs the simulation trace using the graphviz DOT file format if asked to
+
+Launching the tool with option `-h` lists the features implemented in the tool:
+
+```
+Usage: tck-simulate [options] [file]
+   -i          interactive simulation
+   -r N        randomized simulation, N steps
+   -o file     output file for simulation tarce
+   -h          help
+reads from standard input if file is not provided
+```
+
+- options `-i` and `-r` allow to select interactive or randomized simulation. Exactly one of them should be selected. The randomized simulation (`-r`) should be provided a maximum number of steps. Notice that it is possible to use randomized selection at any time during the interactive simulation.
+- the output file is set with option `-o`. The simulator outputs the simulation trace using the graphviz DOT file format in the output file. By default, it will write on the standard output.
 
 # The tool `tck-syntax`
 
