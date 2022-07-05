@@ -63,8 +63,7 @@ You first need to install TChecker. To that purpose, clone the
 [installation
 instructions](https://github.com/ticktac-project/tchecker/wiki/Installation-of-TChecker).
 
-This
-[archive](http://www.labri.fr/~herbrete/tchecker/reachability-tutorial-v0.3.tar.gz)
+The archive [reachability-tutorial-v0.4.tar.gz](https://github.com/ticktac-project/tchecker/files/9047927/reachability-tutorial-v0.4.tar.gz)
 contains the source files of the tutorial (in directory `src`). The file
 `src/reach.cc` is identical to `src/reach-0.src` and is the starting point of
 the tutorial. You can choose to update `src/reach.cc` to follow the steps of the
@@ -83,6 +82,8 @@ The executable programs expects a file name as a parameter. Several TChecker
 example are provided in the archive: `acyclic.tck`, `csmacd2.tck` and
 `csmacd5.tck`. From directory `build`, run the program `./reach ../acyclic.tck`.
 It should display the content of the file `acyclic.tck`.
+
+> Minor updates from the v0.3 tutorial are pointed out below
 
 ## Parsing TChecker input files
 
@@ -171,7 +172,6 @@ the system declaration. For instance, the attribute `provided` in the example
 above is interpreted as the guard of the edge. A complete list of reserved
 attributes is specified in [TChecker input format
 documentation](https://github.com/ticktac-project/tchecker/wiki/TChecker-file-format).
-
 
 The attributes are parsed when a **system** is built from the system
 declaration. A system contains a representation of the input model that is
@@ -408,17 +408,32 @@ defines a location `l2` in process `P` that is labeled by `accepting`. The
 reachability checking algorithm will return true if we search for label
 `accepting`, and `l2` is reachable.
 
-The zone graph `tchecker::zg::zg_t` provides with method:
+> In v0.3, the zone graph `tchecker::zg::zg_t` provides method:
+>
+> ```c++
+> bool satisfies(tchecker::zg::const_state_sptr_t const & s, boost::dynamic_bitset<> const & labels);
+> ```
+> that checks if a state `s` satisfies a set of `labels`, i.e. if all labels
+> appear in the locations in `s`.
+> This method has been DEPRECATED
 
+From v0.4, the class `tchecker::zg::zg_t` provides methods:
 ```c++
-bool satisfies(tchecker::zg::const_state_sptr_t const & s, boost::dynamic_bitset<> const & labels);
+boost::dynamic_bitset<> labels(tchecker::zg::const_state_sptr_t const & s) const;
+bool is_valid_final(tchecker::zg::const_state_sptr_t const & s) const;
 ```
-
-that checks if a state `s` satisfies a state of `labels`, i.e. if all labels
-appear in the locations in `s`. We first extend our function `reach` so that it
-checks reachability of a state with respect to a given set of labels:
+that respectively: return the set of labels of state `s`, and check if state `s` is a valid final state.
+So, we define a function `accepting` that tells if a state `s` is accepting. We then use function `accepting`
+in our function `reach` to detect accepting states. Observe that we choose to interpret an empty set `labels`
+as non-accepting.
 
 ```c++
+bool accepting(tchecker::zg::const_state_sptr_t const & s, tchecker::zg::zg_t const & zg,
+               boost::dynamic_bitset<> const & labels)
+{
+  return !labels.none() && labels.is_subset_of(zg.labels(s)) && zg.is_valid_final(s);
+}
+
 bool reach(tchecker::zg::zg_t & zg, boost::dynamic_bitset<> const & labels)
 {
   std::stack<tchecker::zg::state_sptr_t> waiting;
@@ -436,7 +451,7 @@ bool reach(tchecker::zg::zg_t & zg, boost::dynamic_bitset<> const & labels)
     tchecker::zg::const_state_sptr_t s{waiting.top()};
     waiting.pop();
 
-    if (zg.satisfies(s, labels))
+    if (accepting(s, zg, labels))
       return true;
 
     zg.next(s, v, tchecker::STATE_OK);
@@ -632,7 +647,7 @@ reach(std::shared_ptr<tchecker::zg::zg_t> const & zg, boost::dynamic_bitset<> co
     node_sptr_t node = waiting->first();
     waiting->remove_first();
 
-    if (zg->satisfies(node->state_ptr(), labels)) {
+    if (accepting(node->state_ptr(), *zg, labels)) {
       reachable = true;
       break;
     }
@@ -719,7 +734,7 @@ else
 tchecker::graph::dot_output<graph_t, node_lexical_less_t, edge_lexical_less_t>(std::cout, *graph, "reachability_graph");
 ```
 
-The full programme is available in `src/reach-4.cc` from the archive. TChecker
+The full program is available in `src/reach-4.cc` from the archive. TChecker
 provides its own implementation of the reachability algorithm. We refer the
 reader to files `include/tchecker/algorithms/reach/algorithm.hh`,
 `src/tck-reach/zg-reach.hh` and `src/tck-reach/zg-reach.cc` for details.
