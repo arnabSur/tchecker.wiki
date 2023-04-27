@@ -11,9 +11,9 @@ should work. Apple LLVM >= 10.0.0 works)
 * bison (>= 3.0.4)
 * The Boost library (>= 1.65.0 -- probably works with earlier versions)
 * Doxygen (>= 1.8.15 -- probably works with earlier versions)
-* Catch2 (>= 2.7.0 -- ONLY WORKS WITH v2)
+* Catch2 (>= 3.0.0 -- earlier releases of TChecker only works with v2)
 
-Catch2 can be obtained from [Catch2 github repository](https://github.com/catchorg/Catch2). Please, refer to Catch2 tutorial for [installation instructions](https://github.com/catchorg/Catch2/blob/master/docs/cmake-integration.md#installing-catch2-from-git-repository). Please, notice that TChecker only works with Catch2 v2. It will not compile against Catch2 v3.
+Catch2 can be obtained from [Catch2 github repository](https://github.com/catchorg/Catch2). Please, refer to Catch2 tutorial for [installation instructions](https://github.com/catchorg/Catch2/blob/master/docs/cmake-integration.md#installing-catch2-from-git-repository). Please, notice that TChecker works with Catch2 v3 from release v0.5. Earlier version of TChecker only works with Catch2 v2.
 
 # Building and installing TChecker
 
